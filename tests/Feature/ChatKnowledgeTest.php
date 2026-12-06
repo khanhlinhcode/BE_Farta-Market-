@@ -228,7 +228,8 @@ it('falls back to sparse retrieval when Qdrant Cloud Inference is unavailable', 
         ->assertJsonPath('answer_status', 'verified')
         ->assertJsonPath('retrieval.mode', 'sparse')
         ->assertJsonPath('retrieval.vector_fallback', true);
-    Http::assertSentCount(1);
+    // One failed query from the scope gate, one from retrieval.
+    Http::assertSentCount(2);
 });
 
 it('requires published Farta ownership in addition to an approved source id', function () {

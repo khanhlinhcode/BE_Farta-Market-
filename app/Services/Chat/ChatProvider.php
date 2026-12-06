@@ -4,11 +4,16 @@ namespace App\Services\Chat;
 
 use Anthropic\Client;
 use Anthropic\Messages\TextBlock;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 
 final class ChatProvider
 {
+    /** A 429 asking for a longer wait (daily quota) is not worth blocking a web request for. */
+    private const MAX_RETRY_WAIT_SECONDS = 3.0;
+
     /** @return array{structured_output: bool, tools: bool, streaming: bool} */
     public function capabilities(): array
     {
@@ -108,22 +113,37 @@ final class ChatProvider
         if (! is_string($key) || $key === '') {
             throw new RuntimeException('AI_MODEL_UNAVAILABLE:Missing Groq key.');
         }
-        $response = Http::acceptJson()->withToken($key)->connectTimeout(3)->timeout($this->timeout())
-            ->post($this->baseUrl().'/chat/completions', [
-                'model' => config('services.ai_chat.model'),
-                'messages' => array_merge([['role' => 'system', 'content' => $systemPrompt]], $messages),
-                'temperature' => 0.1,
-                'max_completion_tokens' => 512,
-                'reasoning_effort' => 'low',
-                'response_format' => [
-                    'type' => 'json_schema',
-                    'json_schema' => [
-                        'name' => preg_replace('/[^a-z0-9_]/', '_', strtolower($schemaName)) ?: 'structured_response',
-                        'strict' => true,
-                        'schema' => $schema,
-                    ],
+        $payload = [
+            'model' => config('services.ai_chat.model'),
+            'messages' => array_merge([['role' => 'system', 'content' => $systemPrompt]], $messages),
+            'temperature' => 0.1,
+            // gpt-oss spends part of this budget on reasoning; too small and the JSON comes back empty or cut off.
+            'max_completion_tokens' => $this->maxCompletionTokens(),
+            'reasoning_effort' => 'low',
+            'response_format' => [
+                'type' => 'json_schema',
+                'json_schema' => [
+                    'name' => preg_replace('/[^a-z0-9_]/', '_', strtolower($schemaName)) ?: 'structured_response',
+                    'strict' => true,
+                    'schema' => $schema,
                 ],
-            ])->throw();
+            ],
+        ];
+        $send = fn (): Response => Http::acceptJson()->withToken($key)->connectTimeout(3)->timeout($this->timeout())
+            ->post($this->baseUrl().'/chat/completions', $payload);
+
+        $response = $send();
+        $wait = $response->status() === 429 ? $this->retryAfterSeconds($response) : null;
+        if ($wait !== null && $wait <= self::MAX_RETRY_WAIT_SECONDS) {
+            // Per-minute limit: one short, jittered wait is cheaper than discarding the model answer.
+            Sleep::for((int) ceil($wait * 1000) + random_int(50, 250))->milliseconds();
+            $response = $send();
+        }
+        $response->throw();
+
+        if ($response->json('choices.0.finish_reason') === 'length') {
+            throw new ChatProviderTruncatedException('AI_OUTPUT_TRUNCATED:Completion hit the token limit.');
+        }
 
         return trim((string) $response->json('choices.0.message.content'));
     }
@@ -159,6 +179,18 @@ final class ChatProvider
         if (! collect($models)->pluck('id')->contains(config('services.ai_chat.model'))) {
             throw new RuntimeException('AI_MODEL_UNAVAILABLE:Missing Groq model.');
         }
+    }
+
+    private function retryAfterSeconds(Response $response): ?float
+    {
+        $value = $response->header('retry-after');
+
+        return is_numeric($value) ? max(0.0, (float) $value) : null;
+    }
+
+    private function maxCompletionTokens(): int
+    {
+        return min(4096, max(256, (int) config('services.ai_chat.max_completion_tokens', 1536)));
     }
 
     private function driver(): string

@@ -61,6 +61,8 @@ return [
         'model' => env('AI_CHAT_MODEL', $aiChatModel),
         'base_url' => env('AI_CHAT_BASE_URL', $aiChatBaseUrl),
         'timeout' => (int) env('AI_CHAT_TIMEOUT', 15),
+        'max_completion_tokens' => (int) env('AI_CHAT_MAX_COMPLETION_TOKENS', 1536),
+        'semantic_verification' => env('AI_CHAT_SEMANTIC_VERIFICATION', 'always'),
         'keep_alive' => env('AI_CHAT_KEEP_ALIVE', '30m'),
         'orchestration' => env('AI_CHAT_ORCHESTRATION', 'router'),
         'product_search_mode' => env('AI_PRODUCT_SEARCH_MODE', 'database'),

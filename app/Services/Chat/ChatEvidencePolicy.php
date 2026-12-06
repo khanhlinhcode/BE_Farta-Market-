@@ -127,8 +127,8 @@ final class ChatEvidencePolicy
         $requiredSection = match ($domain->topic) {
             'account' => match (true) {
                 $this->has($question, ['quen mat khau', 'forgot password', 'forgotten password', 'reset password', 'account recovery']) => ['quen mat khau'],
-                $this->has($question, ['khong thay mail', 'chua nhan email', 'gui lai email', 'resend', 'did not receive']) => ['gui lai email xac minh'],
-                $this->has($question, ['feature', 'chuc nang', 'require verified', 'yeu cau xac minh']) => ['cac chuc nang yeu cau xac minh'],
+                $this->has($question, ['khong thay mail', 'chua nhan email', 'chua nhan duoc email', 'chua nhan duoc mail', 'gui lai email', 'resend', 'did not receive']) => ['gui lai email xac minh'],
+                $this->has($question, ['feature', 'chuc nang', 'require verified', 'yeu cau xac minh', 'chua xac minh']) => ['cac chuc nang yeu cau xac minh'],
                 $this->has($question, ['khong can tai khoan', 'khong dang nhap', 'chua dang nhap', 'khach vang lai', 'guest']) => ['dat hang khi chua dang nhap'],
                 default => ['dang ky va xac minh email'],
             },

@@ -25,3 +25,20 @@ mục này được trả từ cài đặt cửa hàng (`site-settings`), chưa 
 `account-profile-vi` (sổ địa chỉ, hồ sơ, đổi mật khẩu) và `reviews-wishlist-vi`
 (điều kiện đánh giá, danh sách yêu thích) được soạn từ hành vi thật của
 controller. Cần chủ shop đọc lại rồi đổi `status` sang `published`.
+
+## Nguồn tham chiếu cho `food-storage-vi` (draft)
+
+Số liệu lấy từ hướng dẫn của cơ quan an toàn thực phẩm Hoa Kỳ, đổi sang độ C.
+Chủ shop cần rà soát với điều kiện thực tế ở Việt Nam trước khi `published`.
+
+- Nhiệt độ tủ lạnh/tủ đông, quy tắc 2 giờ, thời hạn thịt bò và đồ ăn thừa:
+  [Cold Food Storage Chart](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts),
+  [Refrigeration & Food Safety](https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/refrigeration)
+- Táo (4–6 tuần trong tủ lạnh) và nhiệt độ khuyến nghị: [FDA - How to Cut Food Waste and Maintain Food Safety](https://www.fda.gov/files/food/published/How-to-Cut-Food-Waste-and-Maintain-Food-Safety.pdf)
+- Chuối không bảo quản lạnh: [USDA - Storing Fresh Produce](https://www.fna.usda.gov/fs/produce-safety/storage)
+
+**Chưa có nguồn, nên chưa viết:** sữa, rau lá (cải xanh), nho, xoài, ổi, dưa hấu,
+cách rã đông thịt đông lạnh. Hãy bổ sung từ nhà cung cấp hoặc nguồn chính thống.
+Chủ đề của tài liệu là `policy` vì router hiện chỉ chọn các topic `account`,
+`ordering`, `orders`, `payment`, `policy`; muốn có topic bảo quản riêng cần sửa
+`ChatConceptExtractor`.

@@ -148,7 +148,7 @@ final class ChatEvidencePolicy
                 $this->has($question, ['het han', 'expired', 'expiry']) => ['yeu cau thanh toan het han'],
                 $this->has($question, ['noi dung', 'dung so tien', 'reference', 'transfer content']) => ['noi dung va so tien chuyen khoan'],
                 $this->has($question, ['who marks', 'ai danh dau', 'xac nhan', 'confirmed by']) => ['xac nhan thanh toan'],
-                $this->has($question, ['cod', 'khi nhan hang', 'cash on delivery', 'pay cash', 'cash when', 'courier arrives']) => ['thanh toan khi nhan hang', 'cod'],
+                $this->has($question, ['cod', 'khi nhan hang', 'tien mat', 'cash on delivery', 'pay cash', 'cash when', 'courier arrives']) => ['thanh toan khi nhan hang', 'cod'],
                 default => ['thanh toan bang sepay'],
             },
             'ordering' => match (true) {

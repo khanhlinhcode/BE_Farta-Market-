@@ -3,9 +3,9 @@
   "title": "Hướng dẫn thanh toán",
   "locale": "vi",
   "topic": "payment",
-  "version": 2,
+  "version": 3,
   "status": "published",
-  "updated_at": "2026-09-24",
+  "updated_at": "2026-12-06",
   "owner": "Farta Market",
   "aliases": [
     "chính sách thanh toán",
@@ -14,7 +14,9 @@
     "chuyển khoản SePay",
     "COD",
     "mã QR chuyển khoản",
-    "hết hạn thanh toán"
+    "hết hạn thanh toán",
+    "trả tiền mặt",
+    "thanh toán tiền mặt"
   ],
   "sample_questions": [
     "Shop hỗ trợ thanh toán gì?",
@@ -24,12 +26,13 @@
     "Chuyển khoản sai nội dung thì sao?",
     "Mã QR hết hạn thì đơn hàng thế nào?",
     "Ai xác nhận đơn đã được thanh toán?",
-    "Shop có cho thanh toán khi nhận hàng không?"
+    "Shop có cho thanh toán khi nhận hàng không?",
+    "Mình trả tiền mặt khi nhận hàng được không?"
   ],
   "sections": [
     {
       "heading": "Thanh toán khi nhận hàng",
-      "content": "Khách hàng có thể chọn thanh toán khi nhận hàng. Hệ thống tạo đơn theo tổng tiền được tính trên máy chủ và đơn bắt đầu ở trạng thái chờ xử lý."
+      "content": "Khách hàng có thể chọn thanh toán khi nhận hàng (COD), tức là trả tiền mặt khi nhận hàng. Hệ thống tạo đơn theo tổng tiền được tính trên máy chủ và đơn bắt đầu ở trạng thái chờ xử lý."
     },
     {
       "heading": "Thanh toán bằng SePay",

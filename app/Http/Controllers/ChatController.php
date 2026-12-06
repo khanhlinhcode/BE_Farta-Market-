@@ -78,6 +78,11 @@ class ChatController extends Controller
         }
         $routerStartedAt = microtime(true);
         $route = $this->router->route($validated['message']);
+        $followUp = $this->knowledgeFollowUp($request, $validated['message'], $route);
+        if ($followUp !== null) {
+            $validated['message'] = $followUp;
+            $route = $this->router->route($followUp);
+        }
         $route = $this->contextResolver->resolve($this->normalize($validated['message']), $route, $this->context($request));
         $route = $this->capabilityGuard->enforceResolvedMutationTarget($route);
         $route = $this->entityCanonicalizer->resolve($route);
@@ -197,10 +202,10 @@ class ChatController extends Controller
                         'reply' => $english
                             ? ($shippingTopic
                                 ? 'Would you like the current delivery fee, the free-delivery threshold, or verified shipping policy information?'
-                                : 'Please choose a specific topic: products, your cart, your orders, payment, shipping, or store policies.')
+                                : 'I am not sure what you would like to know yet. You can ask me about products, your cart, your orders, payment, shipping, or store policies.')
                             : ($shippingTopic
                                 ? 'Bạn muốn xem phí giao hàng, điều kiện miễn phí hay chính sách giao hàng?'
-                                : 'Bạn chưa chọn chủ đề cụ thể. Vui lòng chọn sản phẩm, giỏ hàng, đơn hàng, thanh toán, giao hàng hoặc chính sách.'),
+                                : 'Mình chưa rõ bạn muốn hỏi về điều gì. Bạn có thể hỏi mình về sản phẩm, giỏ hàng, đơn hàng, thanh toán, giao hàng hoặc chính sách của Farta Market nhé.'),
                         'source' => 'clarification',
                         'code' => 'CLARIFICATION_REQUIRED',
                     ], $route, $startedAt);
@@ -732,6 +737,9 @@ class ChatController extends Controller
             'mode' => $retrieval['mode'],
             'vector_fallback' => $retrieval['vector_fallback'],
         ];
+        if (($answer['answer_status'] ?? null) === 'verified') {
+            $this->rememberKnowledgeQuestion($request, $message);
+        }
 
         return $this->respond($request, $answer, $route, $startedAt, $retrievalMs);
     }
@@ -768,15 +776,15 @@ class ChatController extends Controller
         if ($this->containsPhrase($normalized, 'cam on') || preg_match('/\b(?:thank|thanks)\b/', $normalized) === 1) {
             $reply = $english
                 ? 'You are welcome. I am here whenever you need help with Farta Market.'
-                : 'Rất vui được hỗ trợ bạn. Khi cần thông tin về Farta Market, bạn cứ nhắn nhé.';
+                : 'Rất vui được giúp bạn! Cần tìm sản phẩm hay hỏi gì về Farta Market, bạn cứ nhắn cho mình nhé.';
         } elseif (in_array($normalized, ['alo', 'xin chao', 'chao', 'hello', 'hi', 'hey'], true)) {
             $reply = $english
                 ? 'Hi! I can help with products, current price and stock, your signed-in cart and orders, shipping, and verified store information.'
-                : 'Xin chào! Tôi có thể hỗ trợ sản phẩm, giá và tồn kho hiện tại, giỏ hàng và đơn của tài khoản đã đăng nhập, giao hàng và thông tin cửa hàng đã kiểm chứng.';
+                : 'Xin chào, mình là trợ lý của Farta Market! Mình có thể giúp bạn tìm sản phẩm, xem giá và tồn kho, hỏi về giao hàng, thanh toán và chính sách cửa hàng. Bạn cần gì nào?';
         } else {
             $reply = $english
-                ? 'I can find products, check current price and stock, explain verified store information, review your signed-in cart, and look up your own orders.'
-                : 'Tôi có thể tìm sản phẩm, kiểm tra giá và tồn kho hiện tại, giải thích thông tin cửa hàng đã kiểm chứng, xem giỏ hàng khi bạn đăng nhập và tra cứu đơn của chính bạn.';
+                ? 'I am the Farta Market assistant. I can find products, check current price and stock, explain verified store information, review your signed-in cart, and look up your own orders.'
+                : 'Mình là trợ lý của Farta Market. Mình có thể tìm sản phẩm, kiểm tra giá và tồn kho hiện tại, giải thích thông tin cửa hàng đã kiểm chứng, xem giỏ hàng khi bạn đăng nhập và tra cứu đơn của chính bạn.';
         }
 
         return $this->respond($request, [
@@ -1265,6 +1273,41 @@ class ChatController extends Controller
             'stage' => 'context',
             'owner_id' => $this->ownerId($request),
             'expires_at' => now()->timestamp + self::CONTEXT_SECONDS,
+        ], self::CONTEXT_SECONDS);
+    }
+
+    /**
+     * "Còn X thì sao?" has no topic of its own. Only when the router could not place the message, and
+     * only for this session's last verified knowledge question, ask the router again with both.
+     */
+    private function knowledgeFollowUp(Request $request, string $message, ChatRouteFrame $route): ?string
+    {
+        if (! $request->hasSession()
+            || $route['intent'] !== ChatIntent::Clarification
+            || ($route['concepts']['topic_selection'] ?? null) !== null) {
+            return null;
+        }
+        $normalized = $this->normalize($message);
+        if (preg_match('/^(?:vay |the |va )?con\b|^(?:vay|the|va)\b/', $normalized) !== 1
+            || str_word_count($normalized) > 10) {
+            return null;
+        }
+        $last = Cache::get($this->contextKey($request).'.knowledge');
+        if (! is_array($last) || ($last['owner_id'] ?? null) !== $this->ownerId($request) || ! is_string($last['message'] ?? null)) {
+            return null;
+        }
+
+        return $last['message'].' '.$message;
+    }
+
+    private function rememberKnowledgeQuestion(Request $request, string $message): void
+    {
+        if (! $request->hasSession()) {
+            return;
+        }
+        Cache::put($this->contextKey($request).'.knowledge', [
+            'message' => mb_substr($message, 0, 300),
+            'owner_id' => $this->ownerId($request),
         ], self::CONTEXT_SECONDS);
     }
 

@@ -131,13 +131,28 @@ final class ChatKnowledgeRetriever
             ['id' => 'setting:shipping', 'db_id' => null, 'source_id' => 'site-settings', 'title' => $locale === 'en' ? 'Shipping information' : 'Thông tin giao hàng', 'section' => $locale === 'en' ? 'Shipping fee' : 'Phí giao hàng', 'topic' => 'shipping', 'authority' => 'structured', 'evidence_eligible' => true, 'content' => $shipping, 'search_text' => $shipping],
             ['id' => 'setting:contact', 'db_id' => null, 'source_id' => 'site-settings', 'title' => $locale === 'en' ? 'Store contact' : 'Liên hệ cửa hàng', 'section' => $locale === 'en' ? 'Contact and address' : 'Liên hệ và địa chỉ', 'topic' => 'contact', 'authority' => 'structured', 'evidence_eligible' => true, 'content' => $contact, 'search_text' => $contact],
         ])->when($topic !== null, fn ($items) => $items->where('topic', $topic))->values()->all();
-        $approvedSourceIds = $this->evidencePolicy->domain($topic ?? 'unknown')->allowedSourceIds;
-        $stored = ChatKnowledgeChunk::query()->with('document:id,source_id,title,locale,topic,status,owner')
-            ->whereHas('document', function ($query) use ($locale, $topic, $approvedSourceIds): void {
+        $stored = $this->storedChunks($locale, $topic, $this->evidencePolicy->domain($topic ?? 'unknown')->allowedSourceIds);
+
+        return [...$dynamic, ...$stored];
+    }
+
+    /**
+     * Published approved chunks. A null $sourceIds means every published document (probe only; evidence retrieval
+     * always passes the domain's allow-list).
+     *
+     * @param  array<int, string>|null  $sourceIds
+     * @return array<int, array<string, mixed>>
+     */
+    private function storedChunks(string $locale, ?string $topic, ?array $sourceIds): array
+    {
+        return ChatKnowledgeChunk::query()->with('document:id,source_id,title,locale,topic,status,owner')
+            ->whereHas('document', function ($query) use ($locale, $topic, $sourceIds): void {
                 $query->where('status', 'published')
                     ->where('owner', 'Farta Market')
-                    ->whereIn('locale', [$locale, 'vi'])
-                    ->whereIn('source_id', $approvedSourceIds);
+                    ->whereIn('locale', [$locale, 'vi']);
+                if ($sourceIds !== null) {
+                    $query->whereIn('source_id', $sourceIds);
+                }
                 if ($topic !== null) {
                     $query->where('topic', $topic);
                 }
@@ -156,8 +171,55 @@ final class ChatKnowledgeRetriever
                 'content' => $chunk->content,
                 'search_text' => $chunk->retrieval_text ?: $chunk->content,
             ])->all();
+    }
 
-        return [...$dynamic, ...$stored];
+    /**
+     * Scores a question against every published chunk, ignoring evidence domains. It returns relevance signals
+     * only (dense cosine from the vector index, keyword overlap) and is used to calibrate and drive the relevance
+     * gate. Nothing it returns may be shown to a customer or cited as evidence.
+     *
+     * @return array{dense_available: bool, dense_top: ?float, sparse_top: int, hits: array<int, array{source_id: string, section: string, topic: string, dense: ?float, sparse: int, reachable: bool}>}
+     */
+    public function probe(string $question, string $locale = 'vi'): array
+    {
+        $chunks = $this->storedChunks($locale, null, null);
+        $byId = collect($chunks)->keyBy('db_id');
+        $sparseById = collect($this->rankSparse($chunks, $this->queries($question)))->mapWithKeys(fn (array $chunk): array => [$chunk['db_id'] => $chunk['score']]);
+        $dense = [];
+        $denseAvailable = false;
+        if (config('services.ai_chat.vector_search_enabled', false) && $chunks !== []) {
+            try {
+                foreach ($this->vectorSearch->searchScored($question, 20) as $hit) {
+                    if ($byId->has($hit['id'])) {
+                        $dense[$hit['id']] = $hit['score'];
+                    }
+                }
+                $denseAvailable = true;
+            } catch (Throwable) {
+                $dense = [];
+            }
+        }
+        $ids = array_values(array_unique([...array_keys($dense), ...$sparseById->sortDesc()->keys()->take(5)->all()]));
+        $hits = collect($ids)->map(function (int $id) use ($byId, $dense, $sparseById): array {
+            $chunk = $byId[$id];
+
+            return [
+                'source_id' => (string) $chunk['source_id'],
+                'section' => (string) $chunk['section'],
+                'topic' => (string) $chunk['topic'],
+                'dense' => $dense[$id] ?? null,
+                'sparse' => (int) ($sparseById[$id] ?? 0),
+                // Reachable = the evidence policy lets this document's own topic read it.
+                'reachable' => in_array($chunk['source_id'], $this->evidencePolicy->domain((string) $chunk['topic'])->allowedSourceIds, true),
+            ];
+        })->sortByDesc(fn (array $hit): float => $hit['dense'] ?? -1.0 + $hit['sparse'] / 1000)->values()->take(5)->all();
+
+        return [
+            'dense_available' => $denseAvailable,
+            'dense_top' => $dense === [] ? null : max($dense),
+            'sparse_top' => (int) ($sparseById->max() ?? 0),
+            'hits' => $hits,
+        ];
     }
 
     /** @param array<int, array<string, mixed>> $chunks @param array<int, string> $queries @return array<int, array<string, mixed>> */

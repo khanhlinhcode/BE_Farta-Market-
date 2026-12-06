@@ -276,7 +276,7 @@ it('answers capability questions deterministically', function (string $message) 
         ->assertOk()
         ->assertJsonPath('intent', 'general_chat')
         ->assertJsonPath('source', 'assistant')
-        ->assertJsonFragment(['message' => 'Tôi có thể tìm sản phẩm, kiểm tra giá và tồn kho hiện tại, giải thích thông tin cửa hàng đã kiểm chứng, xem giỏ hàng khi bạn đăng nhập và tra cứu đơn của chính bạn.']);
+        ->assertJsonFragment(['message' => 'Mình là trợ lý của Farta Market. Mình có thể tìm sản phẩm, kiểm tra giá và tồn kho hiện tại, giải thích thông tin cửa hàng đã kiểm chứng, xem giỏ hàng khi bạn đăng nhập và tra cứu đơn của chính bạn.']);
 
     Http::assertNothingSent();
 })->with([

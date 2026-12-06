@@ -713,3 +713,47 @@ it('logs the reason a generated answer was rejected without logging its text', f
         && $context['reasons'] === ['quote_mismatch', 'quote_mismatch']
         && ! str_contains(json_encode($context, JSON_UNESCAPED_UNICODE), 'bí mật'))->once();
 });
+
+it('answers a cash-on-delivery follow-up from the COD section, not the SePay one', function (string $question) {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    Http::preventStrayRequests();
+
+    $this->postJson('/api/chat', ['message' => $question])
+        ->assertOk()
+        ->assertJsonPath('answer_status', 'verified')
+        ->assertJsonPath('citations.0.section', 'Thanh toán khi nhận hàng');
+})->with([
+    'còn trả tiền mặt thì sao?',
+    'Mình trả tiền mặt khi nhận hàng được không?',
+]);
+
+it('greets as the Farta assistant and keeps the persona in clarifications', function () {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    Http::preventStrayRequests();
+
+    $this->postJson('/api/chat', ['message' => 'xin chào'])
+        ->assertOk()
+        ->assertJsonPath('intent', 'general_chat')
+        ->assertJsonPath('source', 'assistant');
+    expect($this->postJson('/api/chat', ['message' => 'xin chào'])->json('reply'))->toContain('mình là trợ lý của Farta Market');
+});
+
+it('resolves an elliptical follow-up against the last verified knowledge question', function () {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    Http::preventStrayRequests();
+    $headers = ['Origin' => 'http://127.0.0.1:5173', 'Referer' => 'http://127.0.0.1:5173/'];
+
+    // Without a previous question the router cannot place it.
+    $alone = $this->withHeaders($headers)->postJson('/api/chat', ['message' => 'vậy còn điều kiện thì sao?'])->assertOk();
+    expect($alone->json('intent'))->toBe('clarification');
+
+    $this->flushSession();
+    $this->withHeaders($headers)->postJson('/api/chat', ['message' => 'Thanh toán SePay cần điều kiện gì?'])
+        ->assertOk()->assertJsonPath('citations.0.section', 'Thanh toán bằng SePay');
+    $this->withHeaders($headers)->postJson('/api/chat', ['message' => 'vậy còn điều kiện thì sao?'])
+        ->assertOk()
+        ->assertJsonPath('intent', 'knowledge_query')
+        ->assertJsonPath('answer_status', 'verified');
+});

@@ -47,18 +47,24 @@ final class ChatKnowledgeAnswerService
 
         $generationMs = 0;
         $verificationMs = 0;
+        $reasons = [];
         try {
             $candidate = $this->timedGenerate($question, $chunks, null, $english, $generationMs);
             $validation = $this->validateStructure($candidate, $chunks);
             $verified = $validation['valid']
                 && (! $this->needsSemanticCheck($candidate) || $this->timedVerify($question, $candidate, $chunks, $verificationMs));
             if (! $verified) {
+                $reasons[] = $validation['reason'] ?? 'semantic_rejected';
                 $candidate = $this->timedGenerate($question, $chunks, 'The previous answer failed evidence validation. Use only exact quotes and supported claims.', $english, $generationMs);
                 $validation = $this->validateStructure($candidate, $chunks);
                 $verified = $validation['valid']
                     && (! $this->needsSemanticCheck($candidate) || $this->timedVerify($question, $candidate, $chunks, $verificationMs));
             }
             if (! $verified) {
+                $reasons[] = $validation['reason'] ?? 'semantic_rejected';
+                // Reason codes only: never the question, the model output or the source text.
+                Log::warning('chat.generation_rejected', ['reasons' => $reasons, 'generation_ms' => $generationMs, 'verification_ms' => $verificationMs]);
+
                 return $this->withTelemetry($this->refused($english, 'verification_failed'), $generationMs, $verificationMs);
             }
 
@@ -198,24 +204,37 @@ final class ChatKnowledgeAnswerService
         return is_array($decoded) ? $decoded : [];
     }
 
-    /** @param array<string, mixed> $candidate @param array<int, array<string, mixed>> $chunks @return array{valid: bool} */
+    /** @param array<string, mixed> $candidate @param array<int, array<string, mixed>> $chunks @return array{valid: bool, reason?: string} */
     private function validateStructure(array $candidate, array $chunks): array
     {
         if (! is_string($candidate['answer'] ?? null) || trim($candidate['answer']) === '' || ! is_array($candidate['claims'] ?? null)
             || $candidate['claims'] === [] || count($candidate['claims']) > 5) {
-            return ['valid' => false];
+            return ['valid' => false, 'reason' => 'bad_shape'];
         }
         foreach ($candidate['claims'] as $claim) {
             $index = $claim['citation_index'] ?? null;
             $evidence = $claim['evidence'] ?? null;
             if (! is_array($claim) || ! is_string($claim['claim'] ?? null) || trim($claim['claim']) === ''
-                || ! is_int($index) || ! isset($chunks[$index]) || ! is_string($evidence) || trim($evidence) === ''
-                || ! str_contains($chunks[$index]['content'], $evidence)) {
-                return ['valid' => false];
+                || ! is_int($index) || ! isset($chunks[$index]) || ! is_string($evidence) || trim($evidence) === '') {
+                return ['valid' => false, 'reason' => 'bad_claim'];
+            }
+            if (! str_contains($this->normalizeQuote($chunks[$index]['content']), $this->normalizeQuote($evidence))) {
+                return ['valid' => false, 'reason' => 'quote_mismatch'];
             }
         }
 
         return ['valid' => true];
+    }
+
+    /**
+     * Quotes still have to match word for word. Only layout is ignored (Unicode form, runs of whitespace, list
+     * markers the model flattens), because models routinely re-wrap a quoted list and the source keeps newlines.
+     */
+    private function normalizeQuote(string $text): string
+    {
+        $text = \Normalizer::normalize($text, \Normalizer::FORM_C) ?: $text;
+
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 
     /** @param array<string, mixed> $candidate @param array<int, array<string, mixed>> $chunks */

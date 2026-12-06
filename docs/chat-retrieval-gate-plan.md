@@ -139,3 +139,13 @@ those paths. Remaining: enable on staging after merge and run `scripts/chat_benc
 
 Known issue, not caused by the gate: "Nhìn sao biết thịt đã bị ôi" is routed to the catalog and returns the guava
 ("ổi") because the router matches the word. Fix in the router, not the gate.
+
+### Final staging result (2026-12-07, after PR #29)
+
+- `scripts/chat_benchmark.py`: 25/25 (baseline 13/25). Generated wording is still informational: Groq returns 429
+  `rate_limit_exceeded` (token quota), so answers degrade to the source text until the quota is raised.
+- Fixes found while closing the benchmark: accented "ôi" no longer matches the product Ổi; the gate's vocabulary
+  check only decides OUT below dense 0.846; near-scope questions try the FAQ before "no product"; account section
+  gates cover "chưa nhận được email" and "chưa xác minh"; compound answers report `verified` when every part is;
+  "đánh giá" and "giảm giá" are not price questions.
+- The relevance-gate item "Known issue" above (ôi routing) is resolved.

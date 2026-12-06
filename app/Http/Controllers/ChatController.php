@@ -19,6 +19,7 @@ use App\Services\Chat\ChatOrderTool;
 use App\Services\Chat\ChatProductTool;
 use App\Services\Chat\ChatProvider;
 use App\Services\Chat\ChatRouteFrame;
+use App\Services\Chat\ChatScopeGate;
 use App\Services\ChatProductRetriever;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -50,6 +51,7 @@ class ChatController extends Controller
         private readonly ChatProvider $provider,
         private readonly ChatKnowledgeRetriever $knowledgeRetriever,
         private readonly ChatKnowledgeAnswerService $knowledgeAnswer,
+        private readonly ChatScopeGate $scopeGate,
     ) {}
 
     public function send(Request $request): JsonResponse
@@ -190,6 +192,9 @@ class ChatController extends Controller
                     $route
                 );
             $source = 'catalog';
+            if (($response['code'] ?? null) === 'PRODUCT_NOT_FOUND' && $this->scopeVerdict($validated['message']) === ChatScopeGate::OUT) {
+                return $this->respond($request, $this->scopeGate->reply(ChatScopeGate::OUT, $english), $route, $startedAt);
+            }
             if (str_contains((string) ($response['code'] ?? ''), 'CLARIFICATION_REQUIRED')) {
                 $source = 'clarification';
             }
@@ -197,9 +202,20 @@ class ChatController extends Controller
             if ($response === null) {
                 if ($route['intent'] === ChatIntent::Clarification || $route->semanticIntent === 'clarification') {
                     $shippingTopic = ($route['concepts']['topic_selection'] ?? null) === 'shipping';
+                    // A follow-up that points at an earlier turn has no topic words of its own; it is not judged alone.
+                    $standalone = ! $shippingTopic
+                        && ($route->entities['context_reference'] ?? null) === null
+                        && ($route->concepts['reference_required'] ?? false) !== true;
+                    $verdict = $standalone ? $this->scopeVerdict($validated['message']) : ChatScopeGate::IN;
+                    if ($verdict === ChatScopeGate::OUT) {
+                        return $this->respond($request, $this->scopeGate->reply($verdict, $english), $route, $startedAt);
+                    }
                     // The router found no route: search the approved FAQ by words and meaning before asking the user to pick a topic.
                     if (! $shippingTopic && ($faq = $this->faqFallback($request, $validated['message'], $route, $english, $startedAt)) !== null) {
                         return $faq;
+                    }
+                    if ($verdict === ChatScopeGate::NEAR) {
+                        return $this->respond($request, $this->scopeGate->reply($verdict, $english), $route, $startedAt);
                     }
 
                     return $this->respond($request, [
@@ -222,6 +238,10 @@ class ChatController extends Controller
                 ]);
                 $retrievalMs = (int) round((microtime(true) - $retrievalStartedAt) * 1000);
                 if ($retrieved->isEmpty()) {
+                    if ($this->scopeVerdict($validated['message']) === ChatScopeGate::OUT) {
+                        return $this->respond($request, $this->scopeGate->reply(ChatScopeGate::OUT, $english), $route, $startedAt, $retrievalMs);
+                    }
+
                     return $this->respond($request, [
                         'action' => ['type' => 'none'],
                         ...$this->fallback($english),
@@ -720,6 +740,9 @@ class ChatController extends Controller
         bool $english,
         float $startedAt,
     ): JsonResponse {
+        if (($refusal = $this->scopeRefusal($message, $english)) !== null) {
+            return $this->respond($request, $refusal, $route, $startedAt);
+        }
         $retrievalStartedAt = microtime(true);
         $topic = (string) ($route['entities']['topic'] ?? '');
         $retrieval = $this->knowledgeRetriever->retrieve(
@@ -1154,7 +1177,8 @@ class ChatController extends Controller
 
             return ['reply' => $english
                 ? 'Farta Market does not currently have that product or category.'.($names !== '' ? " Available categories: {$names}." : '')
-                : 'Farta Market hiện chưa có sản phẩm hoặc danh mục đó.'.($names !== '' ? " Các danh mục đang có: {$names}." : '')];
+                : 'Farta Market hiện chưa có sản phẩm hoặc danh mục đó.'.($names !== '' ? " Các danh mục đang có: {$names}." : ''),
+                'code' => 'PRODUCT_NOT_FOUND'];
         }
 
         if ($route['intent'] === ChatIntent::Clarification || $route->semanticIntent === 'clarification') {
@@ -1638,6 +1662,19 @@ class ChatController extends Controller
             'action' => ['type' => 'none'],
             'products' => $verified->map(fn (Product $product) => $this->productTool->card($product))->all(),
         ];
+    }
+
+    /** One of the two scope replies when the question is not answerable from the shop's own information. */
+    private function scopeRefusal(string $message, bool $english): ?array
+    {
+        $verdict = $this->scopeVerdict($message);
+
+        return $verdict === ChatScopeGate::IN ? null : $this->scopeGate->reply($verdict, $english);
+    }
+
+    private function scopeVerdict(string $message): string
+    {
+        return $this->scopeGate->enabled() ? $this->scopeGate->verdict($message) : ChatScopeGate::IN;
     }
 
     private function fallback(bool $english): array

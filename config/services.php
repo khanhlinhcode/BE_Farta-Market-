@@ -69,6 +69,11 @@ return [
         'semantic_router_enabled' => filter_var(env('AI_SEMANTIC_ROUTER_ENABLED', false), FILTER_VALIDATE_BOOL),
         'semantic_router_min_confidence' => (float) env('AI_SEMANTIC_ROUTER_MIN_CONFIDENCE', 0.75),
         'vector_search_enabled' => filter_var(env('AI_VECTOR_SEARCH_ENABLED', false), FILTER_VALIDATE_BOOL),
+        // Refuse questions that are not about the shop. Thresholds come from `chat:knowledge:calibrate`.
+        'scope_gate_enabled' => filter_var(env('AI_SCOPE_GATE_ENABLED', true), FILTER_VALIDATE_BOOL),
+        'scope_dense_accept' => (float) env('AI_SCOPE_DENSE_ACCEPT', 0.865),
+        'scope_dense_out' => (float) env('AI_SCOPE_DENSE_OUT', 0.83),
+        'scope_dense_reject' => (float) env('AI_SCOPE_DENSE_REJECT', 0.846),
         'knowledge_generation_enabled' => filter_var(env('AI_KNOWLEDGE_GENERATION_ENABLED', false), FILTER_VALIDATE_BOOL),
         'query_expansion_enabled' => filter_var(env('AI_QUERY_EXPANSION_ENABLED', false), FILTER_VALIDATE_BOOL),
         'qdrant_url' => env('QDRANT_URL'),

@@ -87,7 +87,7 @@ source must exist in `resources/chat/knowledge`. `tests/Feature/ChatRetrievalGat
       overlap, `reachable` flag) and is never evidence; `ChatGateCalibration` holds the threshold maths;
       `php artisan chat:knowledge:calibrate [--json]` runs the dataset against the real index and prints
       per-case scores, rank-1 / top-3 source accuracy and the suggested thresholds. No behaviour change.
-- [ ] P2 Deploy P1, run `northflank exec ... php artisan chat:knowledge:calibrate` on staging, paste the report
+- [x] P2 (calibrated 2026-12-07 on staging, 100 cases) Deploy P1, run `northflank exec ... php artisan chat:knowledge:calibrate` on staging, paste the report
       into `docs/chat-retrieval-gate-calibration.md`, choose thresholds.
 - [ ] P3 `ChatRelevanceGate` + config (`AI_RETRIEVAL_GATE_ENABLED`, `AI_RETRIEVAL_GATE_DENSE_MIN`,
       `AI_RETRIEVAL_GATE_SPARSE_MIN`, strict variants for second opinion), used by the FAQ retrieval path. Tests
@@ -116,3 +116,14 @@ source must exist in `resources/chat/knowledge`. `tests/Feature/ChatRetrievalGat
 3. Staging commands: `northflank exec service --projectId farta-staging --serviceId farta-api --cmd '...'`.
 4. The user merges PRs themselves: `! gh pr merge N -R khanhlinhcode/BE_Farta-Market- --merge --delete-branch`.
 5. Never invent shop policy numbers; the documents say "chưa công bố" until the owner confirms.
+
+## Scope gate (2026-12-07)
+
+Calibration on staging (dense top-1): `in` 0.846-0.930, `out`/offtopic 0.769-0.835, `out`/near_domain 0.834-0.858.
+`ChatScopeGate::verdict()` (flag `AI_SCOPE_GATE_ENABLED`, thresholds `AI_SCOPE_DENSE_ACCEPT=0.865`,
+`AI_SCOPE_DENSE_OUT=0.83`, `AI_SCOPE_DENSE_REJECT=0.846`): dense >= accept is IN; dense < out is OUT; in between,
+shop vocabulary decides OUT / NEAR / IN. Offline on the dataset: 0 `out` accepted, 2 of 65 `in` refused
+("Nhìn sao biết thịt đã bị ôi" is only reachable by dense; "Hạn sử dụng xem ở đâu" sits at 0.8459).
+Without the vector index the gate fails open (old behaviour). Wired in `ChatController` at the knowledge route,
+the clarification fallback, the empty catalog result and the empty retrieval path. Costs one extra Qdrant query on
+those paths. Remaining: enable on staging after merge and run `scripts/chat_benchmark.py` plus the 16-question probe.

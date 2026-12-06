@@ -59,3 +59,9 @@ it('answers an off-topic chat message with the out-of-scope reply instead of a n
         ->assertJsonPath('source', 'scope-gate')
         ->assertJsonPath('code', 'OUT_OF_SCOPE');
 });
+
+it('never calls a question unrelated when the semantic score is close to the accepted range', function () {
+    scopeGateWithDenseScore(0.855);
+
+    expect(app(ChatScopeGate::class)->verdict('Nhìn sao biết thịt đã bị ôi'))->not->toBe(ChatScopeGate::OUT);
+});

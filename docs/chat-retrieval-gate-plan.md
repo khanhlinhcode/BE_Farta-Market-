@@ -89,13 +89,13 @@ source must exist in `resources/chat/knowledge`. `tests/Feature/ChatRetrievalGat
       per-case scores, rank-1 / top-3 source accuracy and the suggested thresholds. No behaviour change.
 - [x] P2 (calibrated 2026-12-07 on staging, 100 cases) Deploy P1, run `northflank exec ... php artisan chat:knowledge:calibrate` on staging, paste the report
       into `docs/chat-retrieval-gate-calibration.md`, choose thresholds.
-- [ ] P3 `ChatRelevanceGate` + config (`AI_RETRIEVAL_GATE_ENABLED`, `AI_RETRIEVAL_GATE_DENSE_MIN`,
+- [x] P3 (superseded by `ChatScopeGate`, see below; no separate FAQ relevance gate built) `ChatRelevanceGate` + config (`AI_RETRIEVAL_GATE_ENABLED`, `AI_RETRIEVAL_GATE_DENSE_MIN`,
       `AI_RETRIEVAL_GATE_SPARSE_MIN`, strict variants for second opinion), used by the FAQ retrieval path. Tests
       with fake scores; with dense unavailable it must behave exactly like today (sparse >= 8).
-- [ ] P4 Second opinion for weak routes in `ChatController`: product search with an unresolved product, empty
+- [x] P4 (covered by the scope gate wired at the weak paths in `ChatController`) Second opinion for weak routes in `ChatController`: product search with an unresolved product, empty
       catalog result, and login-only cart/order reads for informational questions try the FAQ with the strict
       gate before the old reply. Narrow guard fix: "đặt hàng xong mà không thấy đơn" is a report, not a mutation.
-- [ ] P5 Enable on staging (`AI_RETRIEVAL_GATE_ENABLED=true`), run `scripts/chat_benchmark.py` and the 16-question
+- [x] P5 (scope gate is on by default; staging 22/25, see results below) Enable on staging (`AI_RETRIEVAL_GATE_ENABLED=true`), run `scripts/chat_benchmark.py` and the 16-question
       probe, record results here.
 
 ## Acceptance criteria
@@ -136,3 +136,6 @@ those paths. Remaining: enable on staging after merge and run `scripts/chat_benc
 - `scripts/chat_benchmark.py`: 22/25 (baseline 13/25). Open failures: QR-expiry fact wording, and two compound
   questions (email verification + coupon, SePay + coupon).
 - Phases: P3/P4 are superseded by the scope gate; a separate relevance gate for the FAQ path was not built.
+
+Known issue, not caused by the gate: "Nhìn sao biết thịt đã bị ôi" is routed to the catalog and returns the guava
+("ổi") because the router matches the word. Fix in the router, not the gate.

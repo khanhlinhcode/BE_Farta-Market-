@@ -1110,6 +1110,12 @@ class ChatController extends Controller
         if ($route['intent'] === ChatIntent::ProductDetail
             || ($route->semanticIntent === 'clarification'
                 && trim((string) ($route->entities['product_name'] ?? '')) !== '')) {
+            $category = $categories->sortByDesc(fn (Category $item) => mb_strlen($item->name))
+                ->first(fn (Category $item) => $this->containsPhrase($message, $this->normalize($item->name)));
+            if ($category) {
+                return $this->categoryResponse($request, $category, $products, $english);
+            }
+
             $names = $categories->take(3)->pluck('name')->join(', ');
 
             return ['reply' => $english

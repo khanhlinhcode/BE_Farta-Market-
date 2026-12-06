@@ -912,3 +912,12 @@ it('keeps long catalog replies within the next-turn history limit without trunca
     $this->postJson('/api/chat', ['message' => 'Alo', 'history' => [['role' => 'assistant', 'content' => $reply]]])
         ->assertOk()->assertJsonPath('action.type', 'none');
 });
+
+it('lists a category for a stock question that names the category', function () {
+    createChatProduct();
+
+    $this->postJson('/api/chat', ['message' => 'Còn trái cây nào trong kho không?'])
+        ->assertOk()
+        ->assertJsonPath('reply', 'Danh mục Trái Cây hiện có: Cam Tươi.')
+        ->assertJsonPath('products.0.name', 'Cam Tươi');
+});

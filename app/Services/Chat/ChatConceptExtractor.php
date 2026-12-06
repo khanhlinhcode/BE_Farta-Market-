@@ -301,6 +301,15 @@ final class ChatConceptExtractor
             $this->matches($message, ['after opening the package', 'sau khi mo bao bi', 'opened package', 'goi mo']) => 'opened_food_return_policy',
             $this->matches($message, ['chinh sach doi tra', 'policy doi tra', 'return policy', 'returns policy']) => 'returns_policy',
             $this->matches($message, ['do tuoi hu', 'thuc pham hu', 'spoiled food', 'refund policy']) => 'refund_policy',
+            // Approved FAQ questions the broader order/payment/product matchers would otherwise swallow.
+            $this->matches($message, ['khong hai long', 'unsatisfied', 'dissatisfied']) => 'returns_policy',
+            $this->matches($message, ['chuyen khoan', 'bank transfer'])
+                && $this->matches($message, ['chua thay', 'chua xac nhan', 'chua nhan duoc', 'not confirmed']) => 'faq',
+            ($this->matches($message, ['nguyen tac']) && $this->matches($message, ['an toan']))
+                || $this->matches($message, ['an toan thuc pham', 've sinh thuc pham', 'food safety']) => 'faq',
+            $this->matches($message, ['tung buoc', 'cac buoc', 'step by step'])
+                && $this->matches($message, ['dat hang', 'mua hang'])
+                && ! $this->matches($message, ['chatbot', 'qua chat', 'ma giam', 'coupon', 'gio hang', 'cart']) => 'faq',
             $unsupportedProductClaim => 'product_usage_suitability',
             default => null,
         };
@@ -359,7 +368,7 @@ final class ChatConceptExtractor
         // question also mentions account verification or an order boundary.
         if ($cartInformational) {
             $knowledgeTopic = 'ordering';
-        } elseif ($paymentTopic && ! $checkoutReview) {
+        } elseif ($paymentTopic && ! $checkoutReview && $missingEvidenceTopic !== 'faq') {
             $knowledgeTopic = 'payment';
         }
         $unsupportedConversation = $this->matches($message, [

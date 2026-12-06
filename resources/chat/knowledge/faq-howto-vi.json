@@ -1,0 +1,61 @@
+{
+  "source_id": "faq-howto-vi",
+  "title": "Hướng dẫn mua hàng và dùng tài khoản từng bước",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "cách đặt hàng",
+    "hướng dẫn mua hàng",
+    "giỏ hàng",
+    "sổ địa chỉ",
+    "đánh giá sản phẩm",
+    "danh sách yêu thích",
+    "lịch sử đơn hàng",
+    "đổi mật khẩu"
+  ],
+  "sample_questions": [
+    "Cách đặt hàng từng bước?",
+    "Giỏ hàng lưu được bao lâu?",
+    "Làm sao thêm địa chỉ giao hàng?",
+    "Làm sao đánh giá sản phẩm?",
+    "Xem lịch sử đơn hàng ở đâu?"
+  ],
+  "sections": [
+    {
+      "heading": "Cách đặt hàng từng bước như thế nào?",
+      "content": "Bước 1, tìm sản phẩm theo tên, danh mục hoặc nhờ trợ lý gợi ý. Bước 2, thêm sản phẩm vào giỏ hàng. Bước 3, mở giỏ hàng và kiểm tra sản phẩm, số lượng. Bước 4, vào trang thanh toán, chọn hoặc nhập địa chỉ và số điện thoại nhận hàng, chọn thanh toán khi nhận hàng hoặc chuyển khoản QR, áp mã giảm giá nếu có. Bước 5, kiểm tra lại tổng tiền rồi xác nhận đặt hàng. Bước 6, theo dõi đơn trong mục đơn hàng của tôi."
+    },
+    {
+      "heading": "Giỏ hàng được lưu trong bao lâu?",
+      "content": "Giỏ hàng được lưu tạm trong phiên trình duyệt tối đa 60 phút và được xóa khi bạn đăng xuất. Nếu giỏ hàng trống khi bạn quay lại, hãy thêm sản phẩm lại."
+    },
+    {
+      "heading": "Tôi có thể đặt tối đa bao nhiêu sản phẩm?",
+      "content": "Số lượng mỗi sản phẩm không thể vượt quá số lượng còn trong kho. Tồn kho được kiểm tra lại khi bạn đặt hàng, nên nếu hàng vừa hết, hệ thống sẽ báo để bạn điều chỉnh."
+    },
+    {
+      "heading": "Làm sao thêm hoặc sửa địa chỉ giao hàng?",
+      "content": "Bạn đăng nhập rồi vào phần tài khoản, mục sổ địa chỉ để thêm, sửa, xóa hoặc đặt một địa chỉ làm mặc định. Mỗi địa chỉ gồm nhãn, tên người nhận, số điện thoại và địa chỉ chi tiết."
+    },
+    {
+      "heading": "Làm sao xem lịch sử và chi tiết đơn hàng?",
+      "content": "Bạn đăng nhập và mở mục đơn hàng của tôi để xem danh sách đơn cùng trạng thái và chi tiết từng đơn. Bạn chỉ xem được đơn thuộc tài khoản của mình."
+    },
+    {
+      "heading": "Làm sao đánh giá sản phẩm đã mua?",
+      "content": "Bạn chỉ đánh giá được sản phẩm đã mua khi đơn hàng đã giao, và cần đã xác minh email. Mỗi sản phẩm đánh giá một lần, gồm số sao từ 1 đến 5 và nhận xét từ 3 đến 2000 ký tự."
+    },
+    {
+      "heading": "Danh sách yêu thích dùng để làm gì?",
+      "content": "Bạn có thể thêm sản phẩm vào danh sách yêu thích để dễ tìm lại và xóa bất cứ lúc nào. Chức năng này cần đăng nhập."
+    },
+    {
+      "heading": "Làm sao đổi mật khẩu?",
+      "content": "Bạn đăng nhập rồi đổi mật khẩu trong phần hồ sơ tài khoản. Nếu quên mật khẩu, hãy dùng chức năng quên mật khẩu để nhận liên kết đặt lại qua email."
+    }
+  ]
+}

@@ -38,7 +38,7 @@ final class ChatEvidencePolicy
      * one domain, so they are answered from approved text instead of refused. Health and suitability claims
      * (`product_usage_suitability`) are deliberately not part of it.
      */
-    private const FAQ_SOURCE_IDS = ['faq-fresh-food-vi', 'faq-privacy-vi', 'faq-products-vi', 'faq-promotions-vi', 'faq-returns-vi', 'faq-shipping-vi', 'faq-store-vi'];
+    private const FAQ_SOURCE_IDS = ['faq-food-safety-vi', 'faq-fresh-food-vi', 'faq-howto-vi', 'faq-privacy-vi', 'faq-products-vi', 'faq-promotions-vi', 'faq-returns-vi', 'faq-shipping-vi', 'faq-store-vi', 'faq-trouble-vi'];
 
     private const FAQ_TOPICS = ['faq', 'returns', 'returns_policy', 'refund_policy', 'opened_food_return_policy', 'packaging_return_policy', 'shipping_policy', 'delivery_sla', 'express_delivery_policy', 'cold_chain_policy', 'storage', 'privacy_policy', 'loyalty_policy', 'bulk_order_policy', 'price_match_policy', 'subscription_policy', 'food_safety_certification', 'organic_certification', 'traceability_policy', 'supplier_provenance', 'warranty_policy', 'fulfilment_compensation_policy'];
 

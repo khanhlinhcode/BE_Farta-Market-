@@ -503,7 +503,9 @@ PROMPT;
         $connectors = ['dong thoi', 'voi ca', 'plus', 'then', 'and', 'va', 'roi', 'voi', 'cung'];
         // "với giá" modifies a product-detail question; it is not a second
         // request. Bare "với" remains available for genuine parallel clauses.
-        if (preg_match('/\b(?:dang\s+|duoc\s+)?ban\s+voi\s+(?:gia|muc\s+gia)\b/', $message) === 1) {
+        // Likewise "hài lòng/phàn nàn/khiếu nại với <đơn hàng>" is one complaint, not two requests.
+        if (preg_match('/\b(?:dang\s+|duoc\s+)?ban\s+voi\s+(?:gia|muc\s+gia)\b/', $message) === 1
+            || preg_match('/\b(?:hai long|thoa man|phan nan|khieu nai)\s+voi\b/', $message) === 1) {
             $connectors = array_values(array_diff($connectors, ['voi']));
         }
         $connectorPattern = '(?:'.implode('|', array_map(fn (string $connector): string => preg_quote($connector, '/'), $connectors)).')';

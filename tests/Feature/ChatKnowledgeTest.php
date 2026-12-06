@@ -770,6 +770,10 @@ it('answers FAQ questions from the approved FAQ documents, routed or not', funct
         ->assertJsonPath('citations.0.source_id', $sourceId);
 })->with([
     'routed: returns' => ['Chính sách đổi trả của shop như thế nào?', 'faq-returns-vi'],
+    'unrouted: how to order' => ['Cách đặt hàng từng bước như thế nào?', 'faq-howto-vi'],
+    'unrouted: unhappy' => ['Tôi không hài lòng với đơn hàng thì làm sao?', 'faq-returns-vi'],
+    'unrouted: payment not confirmed' => ['Tôi đã chuyển khoản mà chưa thấy xác nhận thanh toán thì sao?', 'faq-trouble-vi'],
+    'unrouted: five keys' => ['Năm nguyên tắc cơ bản để thực phẩm an toàn là gì?', 'faq-food-safety-vi'],
     'routed: opened package' => ['Hàng đã mở bao bì còn đổi trả được không?', 'faq-returns-vi'],
     'routed: privacy' => ['Cửa hàng bảo vệ dữ liệu cá nhân của tôi thế nào?', 'faq-privacy-vi'],
     'routed: storage' => ['Rau củ bảo quản thế nào cho tươi lâu?', 'faq-fresh-food-vi'],

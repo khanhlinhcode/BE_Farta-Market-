@@ -4,6 +4,7 @@ namespace App\Services\Chat;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class ChatKnowledgeAnswerService
@@ -69,11 +70,15 @@ final class ChatKnowledgeAnswerService
                 'answer_status' => 'verified',
                 'citations' => $indices->map(fn (int $index) => $this->citation($chunks[$index]))->all(),
             ], $generationMs, $verificationMs);
-        } catch (RequestException|ConnectionException|ChatProviderTruncatedException) {
+        } catch (RequestException|ConnectionException|ChatProviderTruncatedException $exception) {
+            $this->logDegraded($exception, 'source_text', $generationMs, $verificationMs);
+
             // Provider outage, rate limit (e.g. Groq 429) or output cut off by the token limit. No usable model output is involved, so the
             // approved source text is as safe as with generation off: degrade instead of refusing.
             return $this->extract($chunks[0], $generationMs, $verificationMs);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            $this->logDegraded($exception, 'refused', $generationMs, $verificationMs);
+
             return $this->withTelemetry($this->refused($english, 'verification_failed'), $generationMs, $verificationMs);
         }
     }
@@ -96,6 +101,27 @@ final class ChatKnowledgeAnswerService
         }
 
         return preg_match('/\d|(?<!\p{L})(không|chưa|cấm|miễn|hoàn|not|never|cannot|free|refund)(?!\p{L})/iu', $text) === 1;
+    }
+
+    /**
+     * Without this the provider failure is swallowed, and "why did the model not answer" cannot be told
+     * apart (429 minute limit, 429 daily limit, 400, cut-off output). Status and rate-limit headers only:
+     * never the provider message (it can name the organisation) and never question or source text.
+     */
+    private function logDegraded(Throwable $exception, string $outcome, int $generationMs, int $verificationMs): void
+    {
+        $response = $exception instanceof RequestException ? $exception->response : null;
+        Log::warning('chat.generation_degraded', [
+            'outcome' => $outcome,
+            'exception' => $exception::class,
+            'status' => $response?->status(),
+            'error_code' => $response?->json('error.code'),
+            'error_type' => $response?->json('error.type'),
+            'retry_after' => $response?->header('retry-after') ?: null,
+            'remaining_tokens' => $response?->header('x-ratelimit-remaining-tokens') ?: null,
+            'generation_ms' => $generationMs,
+            'verification_ms' => $verificationMs,
+        ]);
     }
 
     /** @param array<string, mixed> $chunk @return array<string, mixed> */

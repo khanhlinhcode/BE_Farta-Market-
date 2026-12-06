@@ -8,6 +8,7 @@ use App\Services\Chat\ChatKnowledgeSyncService;
 use App\Services\Chat\ChatVectorSearch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 
 uses(RefreshDatabase::class);
@@ -623,4 +624,52 @@ it('verifies every answer semantically by default', function () {
     app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval($plain), false);
 
     Http::assertSentCount(2);
+});
+
+it('logs why generation degraded to source text without leaking provider messages', function () {
+    groqConfigured();
+    Log::spy();
+    Http::fake(['https://groq.test/chat/completions' => Http::response(
+        ['error' => ['message' => 'Rate limit reached for organization org_secret123', 'type' => 'tokens', 'code' => 'rate_limit_exceeded']],
+        429,
+        ['retry-after' => '45', 'x-ratelimit-remaining-tokens' => '120'],
+    )]);
+
+    app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
+
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context): bool => $message === 'chat.generation_degraded'
+        && $context['outcome'] === 'source_text'
+        && $context['status'] === 429
+        && $context['error_code'] === 'rate_limit_exceeded'
+        && $context['retry_after'] === '45'
+        && $context['remaining_tokens'] === '120'
+        && ! str_contains(json_encode($context), 'org_secret123'))->once();
+});
+
+it('logs a truncated completion as a degraded generation', function () {
+    groqConfigured();
+    Log::spy();
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(['choices' => [['finish_reason' => 'length', 'message' => ['content' => '{"answer":"Bạn']]]]);
+
+    app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
+
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context): bool => $message === 'chat.generation_degraded'
+        && $context['outcome'] === 'source_text'
+        && $context['exception'] === \App\Services\Chat\ChatProviderTruncatedException::class
+        && $context['status'] === null)->once();
+});
+
+it('logs unusable model output when the answer is refused', function () {
+    groqConfigured();
+    Log::spy();
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => 'not json']]]]);
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
+
+    expect($result['answer_status'])->toBe('refused_unverified');
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context): bool => $message === 'chat.generation_degraded'
+        && $context['outcome'] === 'refused'
+        && $context['exception'] === \JsonException::class)->once();
 });

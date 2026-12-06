@@ -1033,6 +1033,7 @@ class ChatController extends Controller
         if ($matches->isEmpty() && $entityProduct !== '') {
             $matches = $this->matchProducts($message, $products);
         }
+        $matches = $this->dropAccentMismatches($raw, $matches);
         $purchaseTopic = $route['intent'] === ChatIntent::CartActionRequest;
         if ($matches->count() > 1) {
             if (! $purchaseTopic) {
@@ -1434,6 +1435,24 @@ class ChatController extends Controller
                 $inventory > 0 ? 'available' : 'out of stock', $category ? ", and belongs to the {$category} category" : '')
             : sprintf('%s có giá %sđ, tồn kho chính xác %d sản phẩm, trạng thái %s%s.', $product->name, $price, $inventory,
                 $inventory > 0 ? 'còn hàng' : 'hết hàng', $category ? ", thuộc danh mục {$category}" : '');
+    }
+
+    /**
+     * Matching runs on accent-free text, so "bị ôi" (spoiled) finds the product "Ổi" (guava). When the customer typed
+     * accents, at least one word of the product name must match with its accents.
+     */
+    private function dropAccentMismatches(string $raw, Collection $matches): Collection
+    {
+        $lower = Str::lower($raw);
+        if ($lower === Str::ascii($lower)) {
+            return $matches;
+        }
+        $words = preg_split('/[^\p{L}\p{N}]+/u', $lower, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return $matches->filter(fn (Product $product): bool => array_intersect(
+            preg_split('/[^\p{L}\p{N}]+/u', Str::lower($product->name), -1, PREG_SPLIT_NO_EMPTY) ?: [],
+            $words,
+        ) !== [])->values();
     }
 
     private function matchProducts(string $message, Collection $products): Collection

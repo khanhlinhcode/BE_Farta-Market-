@@ -921,3 +921,14 @@ it('lists a category for a stock question that names the category', function () 
         ->assertJsonPath('reply', 'Danh mục Trái Cây hiện có: Cam Tươi.')
         ->assertJsonPath('products.0.name', 'Cam Tươi');
 });
+
+it('does not treat "ôi" (spoiled) as the product "Ổi" when the customer typed accents', function () {
+    createChatProduct(['name' => 'Ổi']);
+
+    $this->postJson('/api/chat', ['message' => 'Nhìn sao biết thịt đã bị ôi'])
+        ->assertOk()
+        ->assertJsonMissing(['name' => 'Ổi']);
+    $this->postJson('/api/chat', ['message' => 'Ổi giá bao nhiêu'])
+        ->assertOk()
+        ->assertJsonFragment(['name' => 'Ổi']);
+});

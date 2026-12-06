@@ -40,6 +40,21 @@ dense score, calibrated on labelled queries.
 - The capability guard stays untouched except for narrow "report, not command" patterns.
 - Ship behaviour changes behind `AI_RETRIEVAL_GATE_ENABLED` (default off) until the staging benchmark passes.
 
+## Scope policy (owner requirement, 2026-12-07)
+
+The bot answers only questions about the shop or topics tied to the shop's products and services. Everything
+else gets a short polite refusal, never an answer from general knowledge and never a nearest-FAQ guess.
+
+- In scope: shop policies and guides (the approved documents), products, prices, stock, cart, orders, account,
+  payment, shipping, food storage and safety tied to what the shop sells.
+- Out of scope, `offtopic` (weather, news, maths, coding, sport, finance): refuse and redirect, e.g. "Mình chỉ
+  hỗ trợ các câu hỏi về Farta Market và sản phẩm của cửa hàng. Bạn muốn hỏi về sản phẩm, đơn hàng hay chính
+  sách nào?"
+- Out of scope, `near_domain` (recipes, diets, other branches, products the shop does not sell): say the shop
+  has no approved information on it, do not invent, and offer a product search or the closest real topic.
+- The gate (P3) and the second opinion (P4) must produce exactly these two replies. Keep the wording in one
+  place so it can be edited without touching the logic.
+
 ## Findings while building P1
 
 - Three published documents are not reachable by any evidence domain: `account-profile-vi` (the `account`
@@ -85,6 +100,8 @@ source must exist in `resources/chat/knowledge`. `tests/Feature/ChatRetrievalGat
 
 ## Acceptance criteria
 
+- Scope policy above holds end to end: on staging, every `out` question gets the refusal or no-information
+  reply and none is answered from an unrelated FAQ or catalog item.
 - Calibrate report: 0 `out` cases accepted, at least 95% of `in` cases accepted with an expected source at rank 1
   (or inside the evidence set given to the answer step), 0 `other` cases claimed.
 - Backend suite stays green (826+ tests), Pint clean, freeze hash refreshed after every `app/` edit

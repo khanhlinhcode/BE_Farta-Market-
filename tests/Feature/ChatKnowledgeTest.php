@@ -153,6 +153,10 @@ it('syncs and queries chunks through the isolated Qdrant Cloud Inference collect
         && $request->method() === 'PUT'
         && ($request->data()['field_name'] ?? null) === 'source_id'
         && ($request->data()['field_schema'] ?? null) === 'keyword');
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/collections/farta_chat_knowledge/index?wait=true')
+        && $request->method() === 'PUT'
+        && ($request->data()['field_name'] ?? null) === 'topic'
+        && ($request->data()['field_schema'] ?? null) === 'keyword');
     Http::assertSent(fn ($request) => str_ends_with($request->url(), '/collections/farta_chat_knowledge/points/delete?wait=true')
         && $request->method() === 'POST'
         && ($request->data()['filter']['must'][0]['key'] ?? null) === 'source_id'

@@ -114,10 +114,13 @@ final class ChatVectorSearch
             return;
         }
 
-        $this->client()->put($this->endpoint('/index').'?wait=true', [
-            'field_name' => 'source_id',
-            'field_schema' => 'keyword',
-        ])->throw();
+        // search() filters on both fields; Qdrant Cloud rejects a filter on an unindexed key.
+        foreach (['source_id', 'topic'] as $field) {
+            $this->client()->put($this->endpoint('/index').'?wait=true', [
+                'field_name' => $field,
+                'field_schema' => 'keyword',
+            ])->throw();
+        }
         $this->sourceIndexEnsured = true;
     }
 

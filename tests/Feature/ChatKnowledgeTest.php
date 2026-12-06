@@ -673,3 +673,43 @@ it('logs unusable model output when the answer is refused', function () {
         && $context['outcome'] === 'refused'
         && $context['exception'] === \JsonException::class)->once();
 });
+
+it('accepts an evidence quote that differs from the source only in whitespace or Unicode form', function () {
+    groqConfigured();
+    config()->set('services.ai_chat.semantic_verification', 'risky');
+    $source = "Nếu chưa nhận được email,\n- kiểm tra thư mục spam;\n- bấm gửi lại.";
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(groqReply([
+            'answer' => 'Hãy kiểm tra thư mục spam rồi bấm gửi lại.',
+            // Model flattened the list into one line and returned decomposed (NFD) diacritics.
+            'claims' => [['claim' => 'kiểm tra spam', 'citation_index' => 0, 'evidence' => \Normalizer::normalize('kiểm tra thư mục spam; - bấm gửi lại', \Normalizer::FORM_D)]],
+        ]));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('Chưa nhận email thì sao?', groqRetrieval($source), false);
+
+    expect($result['answer_status'])->toBe('verified')->and($result['source'])->toBe('knowledge');
+});
+
+it('still refuses a quote whose words differ from the source', function () {
+    groqConfigured();
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(groqReply(['answer' => 'x', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'có thể tạo yêu cầu hoàn tiền SePay']]]))
+        ->push(groqReply(['answer' => 'x', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'có thể tạo yêu cầu hoàn tiền SePay']]]));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
+
+    expect($result['answer_status'])->toBe('refused_unverified');
+});
+
+it('logs the reason a generated answer was rejected without logging its text', function () {
+    groqConfigured();
+    Log::spy();
+    $bad = groqReply(['answer' => 'Văn bản bí mật', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'bịa hoàn toàn']]]);
+    Http::fakeSequence('https://groq.test/chat/completions')->push($bad)->push($bad);
+
+    app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
+
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context): bool => $message === 'chat.generation_rejected'
+        && $context['reasons'] === ['quote_mismatch', 'quote_mismatch']
+        && ! str_contains(json_encode($context, JSON_UNESCAPED_UNICODE), 'bí mật'))->once();
+});

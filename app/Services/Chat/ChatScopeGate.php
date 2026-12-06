@@ -106,10 +106,11 @@ final class ChatScopeGate
         if ($signals['terms'] === []) {
             return self::IN;
         }
-        if ($signals['domain'] < self::DOMAIN_MIN) {
+        $grayZone = $dense >= (float) config('services.ai_chat.scope_dense_reject', 0.846);
+        // Above the reject score the semantic match is too close to call the question unrelated, whatever its words.
+        if (! $grayZone && $signals['domain'] < self::DOMAIN_MIN) {
             return self::OUT;
         }
-        $grayZone = $dense >= (float) config('services.ai_chat.scope_dense_reject', 0.846);
 
         return $grayZone && $signals['domain'] >= 0.5 && $signals['coverage'] >= self::COVERAGE_MIN ? self::IN : self::NEAR;
     }

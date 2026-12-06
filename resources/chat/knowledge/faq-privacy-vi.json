@@ -1,0 +1,50 @@
+{
+  "source_id": "faq-privacy-vi",
+  "title": "Bảo mật và dữ liệu cá nhân",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "chính sách bảo mật",
+    "bảo vệ dữ liệu cá nhân",
+    "quyền riêng tư",
+    "xóa tài khoản",
+    "an toàn thông tin",
+    "thông tin cá nhân"
+  ],
+  "sample_questions": [
+    "Cửa hàng thu thập thông tin gì của tôi?",
+    "Thông tin cá nhân của tôi có an toàn không?",
+    "Làm sao xóa tài khoản của tôi?",
+    "Tôi có thể nhập thông tin gì vào khung chat?"
+  ],
+  "sections": [
+    {
+      "heading": "Cửa hàng thu thập những thông tin cá nhân nào?",
+      "content": "Khi bạn đăng ký và đặt hàng, hệ thống lưu tên, email, mật khẩu, địa chỉ và số điện thoại nhận hàng cùng nội dung đơn hàng. Thông tin này dùng để tạo tài khoản, xác minh email, giao hàng và xử lý thanh toán. Website cũng ghi nhận thống kê lượt xem trang để cải thiện trải nghiệm."
+    },
+    {
+      "heading": "Mật khẩu và phiên đăng nhập được bảo vệ thế nào?",
+      "content": "Mật khẩu được lưu dưới dạng băm, không lưu nguyên văn. Phiên đăng nhập dùng cookie bảo mật có cờ HTTP-only và SameSite, có bảo vệ CSRF, và dữ liệu phiên được mã hóa. Tài khoản quản trị còn phải dùng xác thực nhiều lớp."
+    },
+    {
+      "heading": "Tôi có những quyền gì với dữ liệu cá nhân của mình?",
+      "content": "Theo quy định pháp luật Việt Nam về bảo vệ dữ liệu cá nhân, bạn có quyền được biết, đồng ý hoặc không đồng ý, truy cập, chỉnh sửa và yêu cầu xóa dữ liệu của mình. Trên website, bạn tự cập nhật hồ sơ, sổ địa chỉ và mật khẩu trong phần tài khoản."
+    },
+    {
+      "heading": "Làm sao xóa tài khoản hoặc dữ liệu của tôi?",
+      "content": "Hiện website chưa có nút xóa tài khoản tự động. Bạn hãy liên hệ cửa hàng qua email hiển thị trên website để gửi yêu cầu, kèm email đăng ký tài khoản để cửa hàng xác minh."
+    },
+    {
+      "heading": "Trợ lý chat có đọc dữ liệu cá nhân của tôi không?",
+      "content": "Trợ lý chỉ tra cứu đơn hàng và giỏ hàng của chính tài khoản bạn đang đăng nhập và không xem dữ liệu của người khác. Nội dung câu hỏi có thể được gửi tới nhà cung cấp mô hình AI để tạo câu trả lời, nên bạn không nên nhập mật khẩu, số thẻ hay thông tin nhạy cảm vào khung chat."
+    },
+    {
+      "heading": "Hệ thống dùng những dịch vụ bên thứ ba nào?",
+      "content": "Để vận hành, hệ thống sử dụng một số dịch vụ bên thứ ba gồm cổng SePay để xác nhận chuyển khoản, dịch vụ gửi email, dịch vụ lưu trữ hình ảnh và mô hình AI cho trợ lý."
+    }
+  ]
+}

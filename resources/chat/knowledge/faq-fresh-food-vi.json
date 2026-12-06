@@ -1,0 +1,72 @@
+{
+  "source_id": "faq-fresh-food-vi",
+  "title": "Chọn mua và bảo quản thực phẩm tươi",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "bảo quản thực phẩm",
+    "bảo quản rau củ",
+    "bảo quản thịt",
+    "bảo quản sữa",
+    "tủ lạnh",
+    "chọn thực phẩm tươi",
+    "đồ ăn thừa"
+  ],
+  "sample_questions": [
+    "Rau củ bảo quản thế nào cho tươi lâu?",
+    "Thịt tươi để được bao lâu?",
+    "Sữa mở nắp bảo quản thế nào?",
+    "Nhận hàng về nên làm gì đầu tiên?",
+    "Làm sao biết thực phẩm đã hỏng?"
+  ],
+  "sections": [
+    {
+      "heading": "Nhận hàng về nên làm gì đầu tiên?",
+      "content": "Hãy cho thực phẩm tươi vào tủ lạnh trong vòng 2 giờ kể từ khi nhận, hoặc trong vòng 1 giờ nếu trời nóng trên 32°C. Thực phẩm dễ hỏng để ở nhiệt độ phòng quá lâu thì nên bỏ đi."
+    },
+    {
+      "heading": "Nhiệt độ tủ lạnh và tủ đông nên là bao nhiêu?",
+      "content": "Tủ lạnh nên giữ ở 4°C hoặc thấp hơn, tủ đông ở -18°C hoặc thấp hơn. Bạn nên dùng nhiệt kế để kiểm tra nhiệt độ thực tế."
+    },
+    {
+      "heading": "Rau củ bảo quản thế nào cho tươi lâu?",
+      "content": "Rau củ thường để trong ngăn mát tủ lạnh. Chỉ rửa khi chuẩn bị chế biến vì độ ẩm làm rau củ mau hỏng. Rau củ tươi thường dùng ngon trong khoảng 3 đến 7 ngày tùy loại."
+    },
+    {
+      "heading": "Rau ăn lá như cải xanh có nên cho vào tủ lạnh không?",
+      "content": "Rau ăn lá như cải, xà lách và rau thơm nên để ráo nước rồi cho vào ngăn mát để giữ độ tươi, và nên dùng trong vài ngày."
+    },
+    {
+      "heading": "Những loại nào không nên cho vào tủ lạnh?",
+      "content": "Chuối, bơ, khoai tây, hành tây, tỏi, cà chua và bí ngô thường không cần bảo quản trong tủ lạnh. Nên để nơi khô ráo, thoáng mát."
+    },
+    {
+      "heading": "Vì sao không nên để trái cây chín chung với rau?",
+      "content": "Trái cây chín tiết ra khí ethylene làm rau củ mau héo. Bạn nên để trái cây chín tách riêng khỏi rau."
+    },
+    {
+      "heading": "Thịt tươi để được bao lâu?",
+      "content": "Thịt tươi thường để được vài ngày trong ngăn mát và nhiều tháng trong ngăn đông. Thịt bò miếng để ngăn lạnh khoảng 3 đến 5 ngày, thịt bò xay chỉ nên dùng trong 1 đến 2 ngày. Luôn ưu tiên hạn dùng ghi trên bao bì."
+    },
+    {
+      "heading": "Sữa mở nắp bảo quản thế nào?",
+      "content": "Hãy đặt sữa ở chỗ lạnh nhất của tủ lạnh, đậy kín và làm theo hạn dùng cùng hướng dẫn sau khi mở nắp ghi trên bao bì của nhà sản xuất."
+    },
+    {
+      "heading": "Làm sao biết thực phẩm đã hỏng?",
+      "content": "Nếu thực phẩm có mùi lạ, bị nhớt, mọc nấm mốc hoặc đổi màu rõ rệt thì nên bỏ đi, không nên cố dùng."
+    },
+    {
+      "heading": "Thức ăn thừa để được bao lâu?",
+      "content": "Thức ăn đã nấu chín và đồ ăn thừa nên cho vào tủ lạnh trong vòng 2 giờ. Để ngăn lạnh được khoảng 3 đến 4 ngày và ngăn đông khoảng 2 đến 3 tháng."
+    },
+    {
+      "heading": "Làm sao chọn rau củ và thịt tươi?",
+      "content": "Rau củ tươi có màu tự nhiên, lá không héo, không dập nát, không nhớt và không có mùi lạ. Thịt tươi có màu tự nhiên, bề mặt không nhớt và không có mùi hôi. Luôn kiểm tra hạn sử dụng trên bao bì."
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "title": "Hướng dẫn tài khoản khách hàng",
   "locale": "vi",
   "topic": "account",
-  "version": 2,
+  "version": 3,
   "status": "published",
   "updated_at": "2026-09-24",
   "owner": "Farta Market",
@@ -14,7 +14,8 @@
     "đặt lại mật khẩu",
     "gửi lại email xác minh",
     "chưa nhận được email",
-    "link đặt lại mật khẩu"
+    "link đặt lại mật khẩu",
+    "đặt hàng không cần tài khoản"
   ],
   "sample_questions": [
     "Làm sao để xác minh tài khoản?",
@@ -41,6 +42,10 @@
     {
       "heading": "Các chức năng yêu cầu xác minh",
       "content": "Một số chức năng như thanh toán SePay, sử dụng coupon, gửi đánh giá và nhận đề xuất thêm sản phẩm vào giỏ từ chatbot yêu cầu khách hàng đã đăng nhập và xác minh email."
+    },
+    {
+      "heading": "Đặt hàng khi chưa đăng nhập",
+      "content": "Bạn không cần tài khoản để đặt hàng thanh toán khi nhận hàng. Các chức năng như thanh toán SePay, mã giảm giá, đánh giá sản phẩm và đề xuất thêm giỏ hàng từ chatbot cần đăng nhập và xác minh email."
     }
   ]
 }

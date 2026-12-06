@@ -1,0 +1,49 @@
+{
+  "source_id": "faq-food-safety-vi",
+  "title": "An toàn thực phẩm tại nhà",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "an toàn thực phẩm",
+    "năm chìa khóa an toàn thực phẩm",
+    "nấu chín kỹ",
+    "dị ứng thực phẩm",
+    "vệ sinh thực phẩm",
+    "rửa tay"
+  ],
+  "sample_questions": [
+    "Làm sao giữ thực phẩm an toàn?",
+    "Có nên rửa thịt trước khi nấu không?",
+    "Tôi bị dị ứng thì chọn sản phẩm thế nào?"
+  ],
+  "sections": [
+    {
+      "heading": "Năm nguyên tắc cơ bản để thực phẩm an toàn là gì?",
+      "content": "Theo khuyến cáo năm chìa khóa của Tổ chức Y tế Thế giới: giữ vệ sinh sạch sẽ, tách riêng thực phẩm sống và chín, nấu chín kỹ, giữ thực phẩm ở nhiệt độ an toàn, và dùng nước cùng nguyên liệu an toàn."
+    },
+    {
+      "heading": "Giữ vệ sinh khi chế biến thực phẩm thế nào?",
+      "content": "Hãy rửa tay bằng xà phòng trước khi chế biến và sau khi đi vệ sinh. Rửa sạch và giữ vệ sinh dụng cụ, thớt, bề mặt bếp, và tránh để côn trùng, vật nuôi tiếp xúc với thực phẩm."
+    },
+    {
+      "heading": "Vì sao phải tách thực phẩm sống và thực phẩm chín?",
+      "content": "Thịt, hải sản sống có thể mang vi khuẩn lây sang thực phẩm chín. Hãy dùng dao, thớt và hộp đựng riêng cho thực phẩm sống và chín, và không để chúng chạm vào nhau trong tủ lạnh."
+    },
+    {
+      "heading": "Nấu chín kỹ nghĩa là gì?",
+      "content": "Thực phẩm, nhất là thịt, nên được nấu chín kỹ, đun sôi lại các món canh hầm trước khi ăn. Thức ăn đã nấu mà hâm lại cũng cần nóng đều."
+    },
+    {
+      "heading": "Giữ thực phẩm ở nhiệt độ an toàn thế nào?",
+      "content": "Không để thực phẩm đã nấu ở nhiệt độ phòng quá 2 giờ, cho thức ăn dễ hỏng vào tủ lạnh sớm, giữ tủ lạnh ở 4°C hoặc thấp hơn và không để thức ăn đông lạnh rã đông ở nhiệt độ phòng quá lâu."
+    },
+    {
+      "heading": "Tôi hoặc người thân bị dị ứng thì chọn sản phẩm thế nào?",
+      "content": "Hãy đọc kỹ nhãn thành phần và cảnh báo dị ứng in trên bao bì. Trợ lý không tư vấn y tế hay dinh dưỡng cá nhân, nên với trường hợp dị ứng nặng hoặc có bệnh nền, bạn hãy hỏi bác sĩ trước khi dùng."
+    }
+  ]
+}

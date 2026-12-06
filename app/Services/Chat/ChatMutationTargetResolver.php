@@ -85,7 +85,9 @@ final class ChatMutationTargetResolver
     {
         $read = preg_match('/\b(?:xem|coi|kiem tra|tra cuu|show|view|read|check|status|how|what|when|khi nao|can i|chinh sach|policy|quy dinh)\b/', $message) === 1;
         $question = preg_match('/\b(?:how|what|when|khi nao|can i|co the khong|duoc khong|chinh sach|policy|quy dinh)\b/', $message) === 1
-            || preg_match('/\bchua$/', $message) === 1;
+            || preg_match('/\bchua$/', $message) === 1
+            // A customer reporting a transfer they already made and have not seen confirmed is asking, not commanding.
+            || preg_match('/\bda chuyen khoan\b.*\bchua (?:thay|nhan|co)\b/', $message) === 1;
         $guidance = preg_match('/\b(?:huong dan|quy trinh|how to|guide|guidance|policy|chinh sach|quy dinh)\b/', $message) === 1;
         $mutation = preg_match(
             '/\b(?:cap nhat|danh dau|ghi nhan|chinh sua|sua|doi|thay|xoa|huy|xac nhan|coi nhu|xem nhu|tinh la|set|update|edit|change|delete|mark|record|cancel|confirm|regard as|treat as|override|force)\b/',

@@ -42,3 +42,17 @@ cách rã đông thịt đông lạnh. Hãy bổ sung từ nhà cung cấp hoặ
 Chủ đề của tài liệu là `policy` vì router hiện chỉ chọn các topic `account`,
 `ordering`, `orders`, `payment`, `policy`; muốn có topic bảo quản riêng cần sửa
 `ChatConceptExtractor`.
+
+## Bộ FAQ đã soạn (2026-12-06) và những điểm chủ shop nên xác nhận
+
+Các tài liệu `faq-*-vi` được soạn từ hành vi thật của ứng dụng và kiến thức chung
+(bảo quản thực phẩm, quyền người tiêu dùng, dữ liệu cá nhân). Với mọi điều cửa
+hàng chưa công bố (thời hạn đổi trả, thời gian giao, tích điểm, giờ làm việc,
+chứng nhận, hóa đơn VAT) tài liệu nói rõ là "chưa có / chưa công bố" và hướng
+khách liên hệ cửa hàng, **không bịa con số**. Khi chủ shop có chính sách thật,
+sửa đúng section trong file JSON, tăng `version`, chạy
+`php artisan chat:knowledge:sync` và cập nhật case trong `scripts/chat_benchmark.py`.
+
+Nguồn tham khảo: Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15 (hiệu lực
+01/07/2024); Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân; hướng dẫn bảo quản
+thực phẩm ở mục trên.

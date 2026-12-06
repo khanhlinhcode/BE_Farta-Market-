@@ -11,6 +11,9 @@ final class ChatKnowledgeRetriever
 {
     public const MAX_EVIDENCE = 5;
 
+    /** A section heading word scores 4-5, so one heading hit plus one body hit is the least that counts as relevant. */
+    private const FAQ_MIN_SPARSE_SCORE = 8;
+
     public function __construct(
         private readonly ChatVectorSearch $vectorSearch,
         private readonly ChatProvider $provider,
@@ -39,6 +42,10 @@ final class ChatKnowledgeRetriever
         $sparseStartedAt = microtime(true);
         $sparse = $this->rankSparse($chunks, $queries);
         $sparseMs = (int) round((microtime(true) - $sparseStartedAt) * 1000);
+        if ($topic === 'faq') {
+            // The FAQ domain has no per-section gate, so an unrelated question must not borrow its nearest chunk.
+            $sparse = array_values(array_filter($sparse, fn (array $chunk): bool => $chunk['score'] >= self::FAQ_MIN_SPARSE_SCORE));
+        }
 
         if (($sparse[0]['score'] ?? 0) < 4 && config('services.ai_chat.query_expansion_enabled', false)) {
             $queries = array_values(array_unique([...$queries, ...$this->modelQueries($question)]));
@@ -64,6 +71,10 @@ final class ChatKnowledgeRetriever
                 if ($denseIds !== []) {
                     $fusionStartedAt = microtime(true);
                     $ranked = $this->rrf($sparse, $denseIds, $chunks);
+                    if ($topic === 'faq') {
+                        $relevant = array_column($sparse, 'id');
+                        $ranked = array_values(array_filter($ranked, fn (array $chunk): bool => in_array($chunk['id'], $relevant, true)));
+                    }
                     $fusionMs = (int) round((microtime(true) - $fusionStartedAt) * 1000);
                     $mode = 'hybrid';
                 }
@@ -75,6 +86,8 @@ final class ChatKnowledgeRetriever
             && ! $this->vectorSearch->syncEnabled()) {
             $vectorFallback = true;
         }
+
+        $ranked = $this->rerank($ranked, $question);
 
         $accepted = array_slice(array_map(function (array $item): array {
             unset($item['score']);
@@ -168,6 +181,38 @@ final class ChatKnowledgeRetriever
             return [...$chunk, 'score' => $best];
         })->filter(fn (array $chunk) => $chunk['score'] >= 2)
             ->sortByDesc('score')->values()->all();
+    }
+
+    /**
+     * Second-stage ranking over the fused candidates: how much of the question a chunk actually covers
+     * (section/title weigh more than body) plus exact two-word phrases. The fused order only breaks ties.
+     *
+     * @param  array<int, array<string, mixed>>  $ranked  @return array<int, array<string, mixed>>
+     */
+    private function rerank(array $ranked, string $question): array
+    {
+        $terms = array_values(array_unique($this->tokens($question)));
+        if (count($ranked) < 2 || $terms === []) {
+            return $ranked;
+        }
+        $pairs = [];
+        $words = array_values($this->tokens($question));
+        for ($i = 0; $i < count($words) - 1; $i++) {
+            $pairs[] = $words[$i].' '.$words[$i + 1];
+        }
+        $head = array_slice($ranked, 0, 8);
+        $scored = [];
+        foreach ($head as $position => $chunk) {
+            $heading = $this->tokens($chunk['section'].' '.$chunk['title']);
+            $body = $this->tokens($chunk['search_text']);
+            $text = ' '.implode(' ', $body).' ';
+            $phrases = count(array_filter($pairs, fn (string $pair): bool => str_contains($text, ' '.$pair.' ')));
+            $coverage = (2 * count(array_intersect($terms, $heading)) + count(array_intersect($terms, $body))) / (3 * count($terms));
+            $scored[] = [$coverage + 0.5 * $phrases - 0.01 * $position, $chunk];
+        }
+        usort($scored, fn (array $a, array $b): int => $b[0] <=> $a[0]);
+
+        return [...array_column($scored, 1), ...array_slice($ranked, 8)];
     }
 
     /** @param array<int, array<string, mixed>> $sparse @param array<int, int> $denseIds @param array<int, array<string, mixed>> $chunks @return array<int, array<string, mixed>> */

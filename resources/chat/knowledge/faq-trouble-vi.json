@@ -1,0 +1,63 @@
+{
+  "source_id": "faq-trouble-vi",
+  "title": "Xử lý sự cố thường gặp",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "gặp sự cố",
+    "không nhận được email",
+    "không đăng nhập được",
+    "quét mã QR lỗi",
+    "mất giỏ hàng",
+    "đơn bị hủy",
+    "trợ lý trả lời sai"
+  ],
+  "sample_questions": [
+    "Không nhận được email thì làm sao?",
+    "Tôi không đăng nhập được?",
+    "Chuyển khoản rồi mà chưa thấy xác nhận?",
+    "Vì sao đơn của tôi tự bị hủy?"
+  ],
+  "sections": [
+    {
+      "heading": "Tôi không nhận được email xác minh hoặc email đặt lại mật khẩu thì sao?",
+      "content": "Bạn hãy kiểm tra cả thư mục thư rác. Nếu vẫn chưa thấy, đăng nhập và yêu cầu gửi lại email xác minh, hoặc dùng lại chức năng quên mật khẩu. Liên kết có thời hạn nên hãy mở sớm."
+    },
+    {
+      "heading": "Tôi không đăng nhập được thì làm sao?",
+      "content": "Bạn hãy kiểm tra lại email và mật khẩu. Nếu quên mật khẩu, hãy dùng chức năng quên mật khẩu. Nếu thử sai nhiều lần liên tiếp, hệ thống có thể tạm thời giới hạn, khi đó bạn chờ một lúc rồi thử lại."
+    },
+    {
+      "heading": "Tôi đã chuyển khoản mà chưa thấy xác nhận thanh toán thì sao?",
+      "content": "Hệ thống chỉ xác nhận khi nhận được thông báo giao dịch khớp tài khoản nhận, số tiền và nội dung chuyển khoản. Bạn hãy chờ một lát và làm mới trang đơn hàng. Nếu quá lâu hoặc yêu cầu đã hết hạn, hãy liên hệ cửa hàng kèm mã đơn hàng và ảnh chụp giao dịch."
+    },
+    {
+      "heading": "Mã QR không quét được hoặc đã hết hạn thì làm sao?",
+      "content": "Bạn có thể tạo lại yêu cầu thanh toán cho đơn của mình nếu đơn còn hiệu lực. Nếu đơn đã hết hạn, hãy đặt đơn mới. Hãy chuyển đúng số tiền và giữ nguyên nội dung chuyển khoản hiển thị."
+    },
+    {
+      "heading": "Vì sao đơn hàng của tôi tự bị hủy?",
+      "content": "Đơn chờ thanh toán hoặc chờ xác nhận mà quá thời hạn giữ hàng sẽ tự động bị hủy và số lượng được trả về kho. Thời điểm hết hạn được hiển thị cùng đơn hàng."
+    },
+    {
+      "heading": "Tôi không thấy đơn hàng vừa đặt?",
+      "content": "Hãy đăng nhập đúng tài khoản đã dùng khi đặt hàng rồi mở mục đơn hàng của tôi. Nếu vẫn không thấy, hãy liên hệ cửa hàng kèm email hoặc số điện thoại đã dùng để đặt."
+    },
+    {
+      "heading": "Giỏ hàng của tôi bị mất thì sao?",
+      "content": "Giỏ hàng chỉ được lưu tạm trong phiên trình duyệt tối đa 60 phút và bị xóa khi đăng xuất, nên bạn cần thêm lại sản phẩm."
+    },
+    {
+      "heading": "Tôi bị báo gửi tin nhắn quá nhanh?",
+      "content": "Để bảo vệ hệ thống, trợ lý giới hạn số tin nhắn trong một khoảng thời gian. Bạn chờ khoảng một phút rồi gửi lại nhé."
+    },
+    {
+      "heading": "Trợ lý trả lời chưa đúng ý tôi thì sao?",
+      "content": "Bạn có thể hỏi lại cụ thể hơn, chẳng hạn nêu tên sản phẩm hoặc chủ đề như thanh toán, giao hàng, đơn hàng, hoặc chọn một câu hỏi gợi ý. Nếu cần người hỗ trợ, hãy liên hệ cửa hàng."
+    }
+  ]
+}

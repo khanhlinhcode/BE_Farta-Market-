@@ -1,0 +1,54 @@
+{
+  "source_id": "faq-store-vi",
+  "title": "Giới thiệu Farta Market và hỗ trợ khách hàng",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "giới thiệu cửa hàng",
+    "Farta Market là gì",
+    "liên hệ hỗ trợ",
+    "giờ làm việc",
+    "trợ lý ảo",
+    "chatbot"
+  ],
+  "sample_questions": [
+    "Farta Market là gì?",
+    "Cửa hàng bán những gì?",
+    "Trợ lý Farta làm được những gì?",
+    "Tôi cần nói chuyện với nhân viên thì sao?"
+  ],
+  "sections": [
+    {
+      "heading": "Farta Market là gì?",
+      "content": "Farta Market là cửa hàng thực phẩm trực tuyến. Bạn có thể xem sản phẩm theo danh mục, thêm vào giỏ, đặt hàng với thanh toán khi nhận hàng hoặc chuyển khoản QR, rồi theo dõi đơn hàng ngay trên website."
+    },
+    {
+      "heading": "Cửa hàng bán những gì?",
+      "content": "Farta Market bán thực phẩm tươi và nhu yếu phẩm theo các danh mục hiển thị trên website, ví dụ rau củ, thịt tươi và sữa. Giá và tình trạng còn hàng luôn được kiểm tra lại từ dữ liệu hiện tại, nên bạn có thể hỏi trợ lý tên một sản phẩm để biết giá và tồn kho."
+    },
+    {
+      "heading": "Làm sao liên hệ cửa hàng khi cần hỗ trợ?",
+      "content": "Thông tin liên hệ hiện tại của cửa hàng gồm email, số điện thoại và địa chỉ được hiển thị ở chân trang website. Bạn cũng có thể hỏi trợ lý \"liên hệ cửa hàng\" để xem các thông tin này. Khi liên hệ, hãy kèm mã đơn hàng để được hỗ trợ nhanh hơn."
+    },
+    {
+      "heading": "Cửa hàng làm việc vào giờ nào?",
+      "content": "Cửa hàng chưa công bố giờ làm việc cụ thể trong hệ thống. Bạn có thể đặt hàng trực tuyến vào bất cứ lúc nào và theo dõi trạng thái đơn trong mục đơn hàng. Nếu cần xác nhận một việc gấp, hãy liên hệ cửa hàng qua số điện thoại hoặc email hiển thị trên website."
+    },
+    {
+      "heading": "Trợ lý Farta làm được những gì?",
+      "content": "Trợ lý Farta có thể tìm sản phẩm, cho biết giá và tồn kho hiện tại, giải thích các chính sách và hướng dẫn mua hàng đã được cửa hàng duyệt. Khi bạn đăng nhập, trợ lý còn xem giỏ hàng và tra cứu đơn hàng của chính bạn."
+    },
+    {
+      "heading": "Trợ lý Farta không làm được những gì?",
+      "content": "Trợ lý không thể tự hủy đơn, xác nhận thanh toán, hoàn tiền hay thay đổi thông tin tài khoản. Trợ lý cũng không tư vấn y tế. Những việc này bạn thực hiện trực tiếp trên website hoặc liên hệ cửa hàng."
+    },
+    {
+      "heading": "Tôi cần nói chuyện với nhân viên thì sao?",
+      "content": "Nếu trợ lý chưa giải đáp được, bạn hãy liên hệ cửa hàng qua số điện thoại hoặc email hiển thị trên website và cho biết mã đơn hàng nếu có. Nhân viên cửa hàng sẽ hỗ trợ các trường hợp cần quyết định riêng."
+    }
+  ]
+}

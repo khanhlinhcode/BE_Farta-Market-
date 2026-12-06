@@ -192,8 +192,16 @@ class ChatController extends Controller
                     $route
                 );
             $source = 'catalog';
-            if (($response['code'] ?? null) === 'PRODUCT_NOT_FOUND' && $this->scopeVerdict($validated['message']) === ChatScopeGate::OUT) {
-                return $this->respond($request, $this->scopeGate->reply(ChatScopeGate::OUT, $english), $route, $startedAt);
+            if (($response['code'] ?? null) === 'PRODUCT_NOT_FOUND') {
+                $verdict = $this->scopeVerdict($validated['message']);
+                if ($verdict === ChatScopeGate::OUT) {
+                    return $this->respond($request, $this->scopeGate->reply($verdict, $english), $route, $startedAt);
+                }
+                // The words looked like a product the shop does not sell, yet the meaning is close to a guide: try the FAQ.
+                if ($verdict === ChatScopeGate::NEAR) {
+                    return $this->faqFallback($request, $validated['message'], $route, $english, $startedAt)
+                        ?? $this->respond($request, $this->scopeGate->reply($verdict, $english), $route, $startedAt);
+                }
             }
             if (str_contains((string) ($response['code'] ?? ''), 'CLARIFICATION_REQUIRED')) {
                 $source = 'clarification';

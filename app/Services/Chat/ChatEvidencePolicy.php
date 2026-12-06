@@ -133,6 +133,8 @@ final class ChatEvidencePolicy
                 default => ['dang ky va xac minh email'],
             },
             'orders' => match (true) {
+                // "còn tự hủy được không khi đơn đang giao" mentions a status but asks about cancelling.
+                $this->has($question, ['tu huy', 'huy don', 'huy duoc', 'cancel']) && ! $this->has($question, ['chatbot']) => ['dieu kien huy don'],
                 $this->has($question, ['trang thai', 'status flow', 'statuses']) => ['cac trang thai don hang'],
                 $this->has($question, ['huy', 'cancel']) && ! $this->has($question, ['chatbot']) => ['dieu kien huy don'],
                 $this->has($question, ['chatbot']) => ['hoi chatbot ve don hang'],

@@ -1,0 +1,755 @@
+{
+ "version": 1,
+ "description": "Labelled questions for the chat retrieval gate (see docs/chat-retrieval-gate-plan.md)",
+ "cases": [
+  {
+   "id": "in-001",
+   "q": "Mình quên đăng nhập vào được không biết làm sao đây",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi"
+   ]
+  },
+  {
+   "id": "in-002",
+   "q": "Hôm qua em đặt hàng xong mà không thấy đơn nằm đâu hết",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi"
+   ]
+  },
+  {
+   "id": "in-003",
+   "q": "Quét mã QR thanh toán bị báo lỗi thì sao bạn",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi"
+   ]
+  },
+  {
+   "id": "in-004",
+   "q": "Tôi chuyển khoản rồi mà đơn vẫn chưa được duyệt",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi",
+    "payment-guide-vi"
+   ]
+  },
+  {
+   "id": "in-005",
+   "q": "Sao đơn của mình tự nhiên bị hủy vậy",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi",
+    "order-guide-vi"
+   ]
+  },
+  {
+   "id": "in-006",
+   "q": "Chờ mãi chưa thấy mail xác nhận tài khoản",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi",
+    "account-guide-vi"
+   ]
+  },
+  {
+   "id": "in-007",
+   "q": "Giỏ hàng đang chọn dở tự nhiên biến mất",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi"
+   ]
+  },
+  {
+   "id": "in-008",
+   "q": "Nhắn cho trợ lý thì bị báo gửi tin quá nhanh",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi"
+   ]
+  },
+  {
+   "id": "in-009",
+   "q": "Trợ lý trả lời lạc đề quá thì làm sao",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi",
+    "faq-store-vi"
+   ]
+  },
+  {
+   "id": "in-010",
+   "q": "Muốn sửa số điện thoại nhận hàng thì vào đâu",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi",
+    "faq-shipping-vi",
+    "account-profile-vi"
+   ]
+  },
+  {
+   "id": "in-011",
+   "q": "Giỏ hàng của mình giữ được mấy ngày",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi"
+   ]
+  },
+  {
+   "id": "in-012",
+   "q": "Một lần mua được tối đa bao nhiêu món",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi"
+   ]
+  },
+  {
+   "id": "in-013",
+   "q": "Xem lại các đơn đã mua ở đâu",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi",
+    "order-guide-vi"
+   ]
+  },
+  {
+   "id": "in-014",
+   "q": "Mua xong muốn chấm sao cho sản phẩm thì làm sao",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi",
+    "reviews-wishlist-vi"
+   ]
+  },
+  {
+   "id": "in-015",
+   "q": "Mục yêu thích dùng để làm gì vậy",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi",
+    "reviews-wishlist-vi"
+   ]
+  },
+  {
+   "id": "in-016",
+   "q": "Thịt sống với đồ chín có nên để chung không",
+   "label": "in",
+   "expect": [
+    "faq-food-safety-vi"
+   ]
+  },
+  {
+   "id": "in-017",
+   "q": "Nhà có người dị ứng hải sản thì chọn đồ thế nào",
+   "label": "in",
+   "expect": [
+    "faq-food-safety-vi"
+   ]
+  },
+  {
+   "id": "in-018",
+   "q": "Nấu thịt tới mức nào thì ăn được",
+   "label": "in",
+   "expect": [
+    "faq-food-safety-vi"
+   ]
+  },
+  {
+   "id": "in-019",
+   "q": "Rửa tay và dụng cụ khi nấu có cần kỹ không",
+   "label": "in",
+   "expect": [
+    "faq-food-safety-vi"
+   ]
+  },
+  {
+   "id": "in-020",
+   "q": "Nhiệt độ nào thì vi khuẩn khó phát triển trong thực phẩm",
+   "label": "in",
+   "expect": [
+    "faq-food-safety-vi",
+    "faq-fresh-food-vi",
+    "food-storage-vi"
+   ]
+  },
+  {
+   "id": "in-021",
+   "q": "Cá tươi để tủ lạnh được bao lâu",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi",
+    "food-storage-vi"
+   ]
+  },
+  {
+   "id": "in-022",
+   "q": "Mới nhận hàng về thì nên làm gì trước",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "in-023",
+   "q": "Tủ lạnh nên chỉnh mấy độ",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi",
+    "food-storage-vi"
+   ]
+  },
+  {
+   "id": "in-024",
+   "q": "Rau cải xanh có cần bỏ tủ lạnh không",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "in-025",
+   "q": "Loại nào kỵ để trong tủ lạnh",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "in-026",
+   "q": "Sữa đã mở nắp để được mấy ngày",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "in-027",
+   "q": "Nhìn sao biết thịt đã bị ôi",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "in-028",
+   "q": "Cơm canh thừa hôm qua còn ăn được không",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi",
+    "food-storage-vi"
+   ]
+  },
+  {
+   "id": "in-029",
+   "q": "Đồ ăn nhận về bị hỏng thì xử lý thế nào",
+   "label": "in",
+   "expect": [
+    "faq-returns-vi"
+   ]
+  },
+  {
+   "id": "in-030",
+   "q": "Shop có hoàn tiền không",
+   "label": "in",
+   "expect": [
+    "faq-returns-vi"
+   ]
+  },
+  {
+   "id": "in-031",
+   "q": "Lỡ đặt nhầm đơn thì sao",
+   "label": "in",
+   "expect": [
+    "faq-returns-vi"
+   ]
+  },
+  {
+   "id": "in-032",
+   "q": "Đã bóc hộp rồi có trả lại được không",
+   "label": "in",
+   "expect": [
+    "faq-returns-vi"
+   ]
+  },
+  {
+   "id": "in-033",
+   "q": "Có nhận lại hộp xốp với bao bì không",
+   "label": "in",
+   "expect": [
+    "faq-returns-vi"
+   ]
+  },
+  {
+   "id": "in-034",
+   "q": "Thực phẩm mua ở đây có bảo hành không",
+   "label": "in",
+   "expect": [
+    "faq-returns-vi"
+   ]
+  },
+  {
+   "id": "in-035",
+   "q": "Ai cũng thấy thông tin cá nhân của tôi à",
+   "label": "in",
+   "expect": [
+    "faq-privacy-vi"
+   ]
+  },
+  {
+   "id": "in-036",
+   "q": "Làm sao xóa tài khoản của tôi",
+   "label": "in",
+   "expect": [
+    "faq-privacy-vi"
+   ]
+  },
+  {
+   "id": "in-037",
+   "q": "Trợ lý chat có xem dữ liệu của tôi không",
+   "label": "in",
+   "expect": [
+    "faq-privacy-vi"
+   ]
+  },
+  {
+   "id": "in-038",
+   "q": "Mật khẩu của tôi được lưu an toàn không",
+   "label": "in",
+   "expect": [
+    "faq-privacy-vi"
+   ]
+  },
+  {
+   "id": "in-039",
+   "q": "Shop dùng dịch vụ bên thứ ba nào để xử lý dữ liệu",
+   "label": "in",
+   "expect": [
+    "faq-privacy-vi"
+   ]
+  },
+  {
+   "id": "in-040",
+   "q": "Rau bên này có VietGAP không",
+   "label": "in",
+   "expect": [
+    "faq-products-vi"
+   ]
+  },
+  {
+   "id": "in-041",
+   "q": "Thịt lấy từ nhà cung cấp nào",
+   "label": "in",
+   "expect": [
+    "faq-products-vi"
+   ]
+  },
+  {
+   "id": "in-042",
+   "q": "Có tra được nguồn gốc xuất xứ không",
+   "label": "in",
+   "expect": [
+    "faq-products-vi"
+   ]
+  },
+  {
+   "id": "in-043",
+   "q": "Món đang hết hàng thì khi nào có lại",
+   "label": "in",
+   "expect": [
+    "faq-products-vi"
+   ]
+  },
+  {
+   "id": "in-044",
+   "q": "Hạn sử dụng xem ở đâu",
+   "label": "in",
+   "expect": [
+    "faq-products-vi"
+   ]
+  },
+  {
+   "id": "in-045",
+   "q": "Mua nhiều có được giảm giá không",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi"
+   ]
+  },
+  {
+   "id": "in-046",
+   "q": "Shop có tích điểm cho khách quen không",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi"
+   ]
+  },
+  {
+   "id": "in-047",
+   "q": "Nhập mã khuyến mãi ở chỗ nào",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi",
+    "shopping-guide-vi"
+   ]
+  },
+  {
+   "id": "in-048",
+   "q": "Sao mã giảm giá của mình báo không dùng được",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi",
+    "shopping-guide-vi"
+   ]
+  },
+  {
+   "id": "in-049",
+   "q": "Chỗ khác bán rẻ hơn thì shop có hạ giá theo không",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi"
+   ]
+  },
+  {
+   "id": "in-050",
+   "q": "Mua ít thì phí ship tính thế nào",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi",
+    "site-settings"
+   ]
+  },
+  {
+   "id": "in-051",
+   "q": "Bao lâu thì hàng tới nơi",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi"
+   ]
+  },
+  {
+   "id": "in-052",
+   "q": "Shop giao tới những tỉnh nào",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi"
+   ]
+  },
+  {
+   "id": "in-053",
+   "q": "Có giao nhanh trong một hai tiếng không",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi"
+   ]
+  },
+  {
+   "id": "in-054",
+   "q": "Theo dõi shipper đang tới đâu thế nào",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi"
+   ]
+  },
+  {
+   "id": "in-055",
+   "q": "Giao thiếu một món thì làm sao",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi"
+   ]
+  },
+  {
+   "id": "in-056",
+   "q": "Shop mở cửa tới mấy giờ",
+   "label": "in",
+   "expect": [
+    "faq-store-vi"
+   ]
+  },
+  {
+   "id": "in-057",
+   "q": "Farta Market là cửa hàng gì vậy",
+   "label": "in",
+   "expect": [
+    "faq-store-vi"
+   ]
+  },
+  {
+   "id": "in-058",
+   "q": "Bên này bán những loại hàng nào",
+   "label": "in",
+   "expect": [
+    "faq-store-vi"
+   ]
+  },
+  {
+   "id": "in-059",
+   "q": "Cần gặp nhân viên thật thì liên hệ sao",
+   "label": "in",
+   "expect": [
+    "faq-store-vi"
+   ]
+  },
+  {
+   "id": "in-060",
+   "q": "Chatbot này làm được những việc gì",
+   "label": "in",
+   "expect": [
+    "faq-store-vi"
+   ]
+  },
+  {
+   "id": "in-061",
+   "q": "Có xuất hóa đơn VAT không",
+   "label": "in",
+   "expect": [
+    "payment-guide-vi"
+   ]
+  },
+  {
+   "id": "in-062",
+   "q": "Trả tiền mặt khi nhận hàng được không",
+   "label": "in",
+   "expect": [
+    "payment-guide-vi"
+   ]
+  },
+  {
+   "id": "in-063",
+   "q": "Đơn đang giao rồi thì còn hủy được không",
+   "label": "in",
+   "expect": [
+    "order-guide-vi"
+   ]
+  },
+  {
+   "id": "in-064",
+   "q": "Quên mật khẩu thì lấy lại bằng cách nào",
+   "label": "in",
+   "expect": [
+    "account-guide-vi",
+    "faq-trouble-vi"
+   ]
+  },
+  {
+   "id": "in-065",
+   "q": "Muốn đổi mật khẩu đăng nhập thì làm thế nào",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi",
+    "account-guide-vi"
+   ]
+  },
+  {
+   "id": "out-off-001",
+   "q": "Ngày mai có mưa không",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-002",
+   "q": "Giá vàng hôm nay bao nhiêu",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-003",
+   "q": "Tổng thống Mỹ hiện nay là ai",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-004",
+   "q": "Viết giúp mình một bài thơ về mùa thu",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-005",
+   "q": "Hôm nay là thứ mấy",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-006",
+   "q": "Làm sao để giảm cân nhanh",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-007",
+   "q": "Giá bitcoin bao nhiêu",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-008",
+   "q": "Đội tuyển Việt Nam đá lúc mấy giờ",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-009",
+   "q": "Dịch giúp mình câu này sang tiếng Anh",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-010",
+   "q": "Giải giúp mình phương trình bậc hai",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-011",
+   "q": "Cách cài lại Windows",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-012",
+   "q": "Tuần này rạp chiếu phim nào hay",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-013",
+   "q": "Thủ đô của nước Pháp là gì",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-014",
+   "q": "Chứng khoán hôm nay tăng hay giảm",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-off-015",
+   "q": "Cách sửa xe máy bị chết máy",
+   "label": "out",
+   "kind": "offtopic"
+  },
+  {
+   "id": "out-near-001",
+   "q": "Cho mình công thức nấu phở bò",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-002",
+   "q": "Cửa hàng có chi nhánh ở Hà Nội không",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-003",
+   "q": "Shop có bán điện thoại iPhone không",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-004",
+   "q": "Nấu cơm bằng nồi gì cho ngon",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-005",
+   "q": "Món nào tốt cho người tiểu đường",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-006",
+   "q": "Ăn gì để tăng cơ nhanh",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-007",
+   "q": "Giá thịt heo ngoài chợ hôm nay",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-008",
+   "q": "Cách làm bánh mì tại nhà",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-009",
+   "q": "Quán ăn nào ngon gần đây",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "out-near-010",
+   "q": "Shop có tuyển nhân viên không",
+   "label": "out",
+   "kind": "near_domain"
+  },
+  {
+   "id": "other-001",
+   "q": "Cho mình xem giỏ hàng",
+   "label": "other",
+   "handler": "cart"
+  },
+  {
+   "id": "other-002",
+   "q": "Thịt bò nạt giá bao nhiêu",
+   "label": "other",
+   "handler": "product"
+  },
+  {
+   "id": "other-003",
+   "q": "Còn hàng sữa tươi không",
+   "label": "other",
+   "handler": "product"
+  },
+  {
+   "id": "other-004",
+   "q": "Thêm 2 kg cà chua vào giỏ",
+   "label": "other",
+   "handler": "cart_action"
+  },
+  {
+   "id": "other-005",
+   "q": "Đơn hàng số 123 của tôi đang ở đâu",
+   "label": "other",
+   "handler": "order"
+  },
+  {
+   "id": "other-006",
+   "q": "Có những danh mục sản phẩm nào",
+   "label": "other",
+   "handler": "catalog"
+  },
+  {
+   "id": "other-007",
+   "q": "Phí ship hiện tại là bao nhiêu",
+   "label": "other",
+   "handler": "shipping"
+  },
+  {
+   "id": "other-008",
+   "q": "Số điện thoại liên hệ của cửa hàng là gì",
+   "label": "other",
+   "handler": "contact"
+  },
+  {
+   "id": "other-009",
+   "q": "Xin chào",
+   "label": "other",
+   "handler": "general"
+  },
+  {
+   "id": "other-010",
+   "q": "Cảm ơn bạn nhé",
+   "label": "other",
+   "handler": "general"
+  }
+ ]
+}

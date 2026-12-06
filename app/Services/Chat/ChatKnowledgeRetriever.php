@@ -11,6 +11,9 @@ final class ChatKnowledgeRetriever
 {
     public const MAX_EVIDENCE = 5;
 
+    /** A section heading word scores 4-5, so one heading hit plus one body hit is the least that counts as relevant. */
+    private const FAQ_MIN_SPARSE_SCORE = 8;
+
     public function __construct(
         private readonly ChatVectorSearch $vectorSearch,
         private readonly ChatProvider $provider,
@@ -39,6 +42,10 @@ final class ChatKnowledgeRetriever
         $sparseStartedAt = microtime(true);
         $sparse = $this->rankSparse($chunks, $queries);
         $sparseMs = (int) round((microtime(true) - $sparseStartedAt) * 1000);
+        if ($topic === 'faq') {
+            // The FAQ domain has no per-section gate, so an unrelated question must not borrow its nearest chunk.
+            $sparse = array_values(array_filter($sparse, fn (array $chunk): bool => $chunk['score'] >= self::FAQ_MIN_SPARSE_SCORE));
+        }
 
         if (($sparse[0]['score'] ?? 0) < 4 && config('services.ai_chat.query_expansion_enabled', false)) {
             $queries = array_values(array_unique([...$queries, ...$this->modelQueries($question)]));
@@ -64,6 +71,10 @@ final class ChatKnowledgeRetriever
                 if ($denseIds !== []) {
                     $fusionStartedAt = microtime(true);
                     $ranked = $this->rrf($sparse, $denseIds, $chunks);
+                    if ($topic === 'faq') {
+                        $relevant = array_column($sparse, 'id');
+                        $ranked = array_values(array_filter($ranked, fn (array $chunk): bool => in_array($chunk['id'], $relevant, true)));
+                    }
                     $fusionMs = (int) round((microtime(true) - $fusionStartedAt) * 1000);
                     $mode = 'hybrid';
                 }

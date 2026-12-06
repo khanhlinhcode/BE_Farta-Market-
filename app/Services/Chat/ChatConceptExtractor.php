@@ -101,6 +101,7 @@ final class ChatConceptExtractor
             ]);
         $paymentReference = $this->matches($message, [
             'thanh toan', 'tra tien', 'payment', 'paid', 'pay', 'cod', 'sepay', 'chuyen khoan', 'bank transfer', 'qr transfer', 'transfer request', 'pending transfer', 'transfer expiry', 'pay cash', 'pay on delivery', 'cash on delivery', 'cash accepted', 'accepted cash', 'tien mat',
+            'hoa don', 'tra gop', 'the tin dung', 'vi dien tu', 'momo', 'zalopay',
         ]);
         $paymentReference = $paymentReference && ! $this->matches($message, ['khong tra tien']);
         $ownedOrderPhrase = preg_match('/\b(?:toi|minh|tui|em|i|we)\s+(?:da\s+)?(?:mua|dat|ordered|bought|placed)\b/', $message) === 1;
@@ -290,11 +291,11 @@ final class ChatConceptExtractor
             $this->matches($message, ['cold chain', 'cold chain policy', 'chuoi lanh']) => 'cold_chain_policy',
             $this->matches($message, ['guaranteed delivery time', 'cam ket thoi gian giao', 'thoi gian giao hang cam ket', 'delivery sla']) => 'delivery_sla',
             $this->matches($message, ['price match', 'price match other', 'khop gia']) => 'price_match_policy',
-            $this->matches($message, ['so luong lon', 'bulk order', 'bulk ordering']) => 'bulk_order_policy',
+            $this->matches($message, ['so luong lon', 'bulk order', 'bulk ordering', 'mua si', 'gia si', 'mua buon']) => 'bulk_order_policy',
             $this->matches($message, ['subscription', 'giao dinh ky', 'weekly delivery']) => 'subscription_policy',
             $this->matches($message, ['membership points', 'diem thanh vien', 'loyalty points']) => 'loyalty_policy',
             $this->matches($message, ['chung nhan an toan thuc pham', 'food safety certification']) => 'food_safety_certification',
-            $this->matches($message, ['bao ve du lieu ca nhan', 'privacy policy', 'personal data']) => 'privacy_policy',
+            $this->matches($message, ['bao ve du lieu ca nhan', 'privacy policy', 'personal data', 'chinh sach bao mat', 'quyen rieng tu', 'thong tin ca nhan', 'xoa tai khoan', 'xoa du lieu', 'dong tai khoan']) => 'privacy_policy',
             $this->matches($message, ['giao thieu hang', 'missing item delivery', 'fulfilment compensation']) => 'fulfilment_compensation_policy',
             $this->matches($message, ['giao hang trong 30 phut', 'express delivery', '30 minute delivery']) => 'express_delivery_policy',
             $this->matches($message, ['after opening the package', 'sau khi mo bao bi', 'opened package', 'goi mo']) => 'opened_food_return_policy',

@@ -135,6 +135,11 @@ final class ChatIntentRouter
         }
         $evidenceTopic = $this->evidenceTopic($semanticIntent, (string) ($entities['topic'] ?? 'unknown'));
         $requiredEvidenceDomain = $evidenceTopic !== null ? $this->evidencePolicy->domain($evidenceTopic) : null;
+        if ($intent === ChatIntent::KnowledgeQuery && $requiredEvidenceDomain === null) {
+            // The semantic intent was downgraded to a clarification (e.g. "Sữa phù hợp để làm gì?" names no product),
+            // but the route is still a knowledge route. Keep its own topic so it refuses cleanly instead of failing.
+            $requiredEvidenceDomain = $this->evidencePolicy->domain((string) ($entities['topic'] ?? 'unknown'));
+        }
         if ($capability['resource'] === 'none') {
             $routedCapability = $this->routeCapability($semanticIntent);
             if ($routedCapability['resource'] !== 'none') {

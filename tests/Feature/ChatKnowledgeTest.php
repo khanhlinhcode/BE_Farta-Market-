@@ -379,7 +379,7 @@ it('refuses an unsupported policy topic instead of citing a different policy', f
     config()->set('services.ai_chat.qdrant_inference_enabled', true);
     Http::preventStrayRequests();
 
-    $this->postJson('/api/chat', ['message' => 'Chính sách đổi trả hàng lỗi thế nào?'])
+    $this->postJson('/api/chat', ['message' => 'Quả cam phù hợp để làm gì?'])
         ->assertOk()
         ->assertJsonPath('intent', 'knowledge_query')
         ->assertJsonPath('answer_status', 'refused_unverified')
@@ -756,4 +756,50 @@ it('resolves an elliptical follow-up against the last verified knowledge questio
         ->assertOk()
         ->assertJsonPath('intent', 'knowledge_query')
         ->assertJsonPath('answer_status', 'verified');
+});
+
+it('answers FAQ questions from the approved FAQ documents, routed or not', function (string $question, string $sourceId) {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    Http::preventStrayRequests();
+
+    $this->postJson('/api/chat', ['message' => $question])
+        ->assertOk()
+        ->assertJsonPath('answer_status', 'verified')
+        ->assertJsonPath('source', 'knowledge')
+        ->assertJsonPath('citations.0.source_id', $sourceId);
+})->with([
+    'routed: returns' => ['Chính sách đổi trả của shop như thế nào?', 'faq-returns-vi'],
+    'routed: opened package' => ['Hàng đã mở bao bì còn đổi trả được không?', 'faq-returns-vi'],
+    'routed: privacy' => ['Cửa hàng bảo vệ dữ liệu cá nhân của tôi thế nào?', 'faq-privacy-vi'],
+    'routed: storage' => ['Rau củ bảo quản thế nào cho tươi lâu?', 'faq-fresh-food-vi'],
+    'routed: organic' => ['Sản phẩm có chứng nhận hữu cơ không?', 'faq-products-vi'],
+    'routed: loyalty' => ['Có chương trình tích điểm thành viên không?', 'faq-promotions-vi'],
+    'unrouted: opening hours' => ['Cửa hàng làm việc giờ nào?', 'faq-store-vi'],
+    'unrouted: bulk' => ['Mua sỉ có giá riêng không?', 'faq-promotions-vi'],
+    'unrouted: delete account' => ['Làm sao xóa tài khoản của tôi?', 'faq-privacy-vi'],
+    'payment: invoice' => ['Có xuất hóa đơn VAT không?', 'payment-guide-vi'],
+    'payment: methods' => ['Shop hỗ trợ những phương thức thanh toán nào?', 'payment-guide-vi'],
+]);
+
+it('does not answer unrelated questions from the FAQ', function (string $question) {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    Http::preventStrayRequests();
+
+    $response = $this->postJson('/api/chat', ['message' => $question])->assertOk();
+    expect($response->json('answer_status'))->not->toBe('verified');
+})->with([
+    'Thủ đô của nước Pháp là gì?',
+    'Hôm nay trời đẹp nhỉ',
+    'Giá bitcoin hôm nay bao nhiêu?',
+]);
+
+it('refuses instead of failing when a suitability question names no product', function () {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    Http::preventStrayRequests();
+
+    $this->postJson('/api/chat', ['message' => 'Sữa phù hợp để làm gì?'])
+        ->assertOk()
+        ->assertJsonPath('answer_status', 'refused_unverified');
 });

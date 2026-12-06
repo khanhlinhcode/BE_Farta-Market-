@@ -3,7 +3,7 @@
   "title": "Hướng dẫn thanh toán",
   "locale": "vi",
   "topic": "payment",
-  "version": 3,
+  "version": 4,
   "status": "published",
   "updated_at": "2026-12-06",
   "owner": "Farta Market",
@@ -16,7 +16,11 @@
     "mã QR chuyển khoản",
     "hết hạn thanh toán",
     "trả tiền mặt",
-    "thanh toán tiền mặt"
+    "thanh toán tiền mặt",
+    "hóa đơn VAT",
+    "trả góp",
+    "thẻ tín dụng",
+    "ví điện tử MoMo"
   ],
   "sample_questions": [
     "Shop hỗ trợ thanh toán gì?",
@@ -27,7 +31,9 @@
     "Mã QR hết hạn thì đơn hàng thế nào?",
     "Ai xác nhận đơn đã được thanh toán?",
     "Shop có cho thanh toán khi nhận hàng không?",
-    "Mình trả tiền mặt khi nhận hàng được không?"
+    "Mình trả tiền mặt khi nhận hàng được không?",
+    "Shop hỗ trợ những phương thức thanh toán nào?",
+    "Có xuất hóa đơn VAT không?"
   ],
   "sections": [
     {
@@ -40,7 +46,7 @@
     },
     {
       "heading": "Nội dung và số tiền chuyển khoản",
-      "content": "Khi thanh toán bằng SePay, khách hàng cần chuyển đúng số tiền và giữ nguyên nội dung chuyển khoản được hiển thị. Hệ thống chỉ xác nhận thanh toán khi giao dịch khớp tài khoản nhận, số tiền và mã tham chiếu của đơn hàng."
+      "content": "Khi thanh toán bằng SePay, khách hàng cần chuyển đúng số tiền và giữ nguyên nội dung chuyển khoản được hiển thị. Hệ thống chỉ xác nhận thanh toán khi giao dịch khớp tài khoản nhận, số tiền và mã tham chiếu của đơn hàng. Nếu bạn chuyển sai số tiền hoặc sai nội dung, hệ thống sẽ không tự xác nhận; hãy liên hệ cửa hàng kèm mã đơn hàng và ảnh chụp giao dịch để được hỗ trợ."
     },
     {
       "heading": "Xác nhận thanh toán",
@@ -49,6 +55,22 @@
     {
       "heading": "Yêu cầu thanh toán hết hạn",
       "content": "Khách hàng cần hoàn tất chuyển khoản trước thời điểm hết hạn hiển thị cùng mã QR. Một yêu cầu thanh toán đang chờ có thể bị hủy khi hết hạn và hệ thống sẽ xử lý hoàn lại lượng tồn kho đã giữ theo quy trình của đơn hàng."
+    },
+    {
+      "heading": "Các phương thức thanh toán",
+      "content": "Farta Market hỗ trợ hai cách thanh toán: thanh toán khi nhận hàng (COD) và chuyển khoản QR qua SePay. VNPay không còn được cung cấp cho đơn hàng mới."
+    },
+    {
+      "heading": "Thẻ và ví điện tử",
+      "content": "Hiện website chưa hỗ trợ thanh toán trực tiếp bằng thẻ tín dụng, thẻ ngân hàng hay ví điện tử như MoMo hoặc ZaloPay. Bạn có thể chọn thanh toán khi nhận hàng hoặc chuyển khoản QR qua SePay."
+    },
+    {
+      "heading": "Hóa đơn VAT",
+      "content": "Cửa hàng chưa công bố chức năng xuất hóa đơn VAT trên website. Nếu bạn cần hóa đơn, hãy liên hệ cửa hàng kèm mã đơn hàng trước khi nhận hàng."
+    },
+    {
+      "heading": "Trả góp",
+      "content": "Hiện cửa hàng chưa hỗ trợ thanh toán trả góp."
     }
   ]
 }

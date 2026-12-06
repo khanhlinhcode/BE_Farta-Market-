@@ -1,0 +1,53 @@
+{
+  "source_id": "faq-promotions-vi",
+  "title": "Ưu đãi, mã giảm giá và mua số lượng lớn",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "khuyến mãi",
+    "mã giảm giá",
+    "coupon",
+    "tích điểm",
+    "khách hàng thân thiết",
+    "mua sỉ",
+    "số lượng lớn",
+    "khớp giá",
+    "đặt hàng định kỳ"
+  ],
+  "sample_questions": [
+    "Có chương trình tích điểm không?",
+    "Dùng mã giảm giá như thế nào?",
+    "Mua số lượng lớn có giá riêng không?",
+    "Cửa hàng có khớp giá với nơi khác không?"
+  ],
+  "sections": [
+    {
+      "heading": "Cửa hàng có chương trình tích điểm hoặc ưu đãi thành viên không?",
+      "content": "Hiện Farta Market chưa có chương trình tích điểm hay ưu đãi dành riêng cho thành viên. Bạn có thể dùng mã giảm giá khi cửa hàng phát hành."
+    },
+    {
+      "heading": "Làm sao dùng mã giảm giá?",
+      "content": "Bạn nhập mã giảm giá ở bước thanh toán. Tính năng này yêu cầu đã đăng nhập và xác minh email. Hệ thống kiểm tra thời hạn, giá trị đơn hàng tối thiểu và giới hạn sử dụng của mã, rồi tính mức giảm và tổng tiền cuối cùng tại thời điểm đặt hàng."
+    },
+    {
+      "heading": "Mã giảm giá không dùng được là vì sao?",
+      "content": "Mã có thể đã hết hạn, đơn hàng chưa đạt giá trị tối thiểu, mã đã hết lượt sử dụng, hoặc tài khoản chưa xác minh email. Hãy kiểm tra các điều kiện này rồi thử lại."
+    },
+    {
+      "heading": "Mua số lượng lớn hoặc mua sỉ có giá riêng không?",
+      "content": "Cửa hàng chưa công bố chính sách giá riêng cho đơn số lượng lớn hay mua sỉ. Bạn hãy liên hệ cửa hàng để hỏi báo giá. Số lượng bạn đặt cũng bị giới hạn theo tồn kho hiện có của từng sản phẩm."
+    },
+    {
+      "heading": "Cửa hàng có khớp giá với nơi khác không?",
+      "content": "Hiện cửa hàng chưa có chính sách khớp giá với cửa hàng khác. Giá bán là giá hiển thị trên website tại thời điểm bạn đặt hàng."
+    },
+    {
+      "heading": "Cửa hàng có nhận đặt hàng định kỳ không?",
+      "content": "Hiện cửa hàng chưa có gói đặt hàng hoặc giao hàng định kỳ. Mỗi lần cần hàng, bạn đặt một đơn mới."
+    }
+  ]
+}

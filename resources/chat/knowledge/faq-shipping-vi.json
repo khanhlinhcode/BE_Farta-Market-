@@ -1,0 +1,64 @@
+{
+  "source_id": "faq-shipping-vi",
+  "title": "Hướng dẫn giao hàng và nhận hàng",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "chính sách giao hàng",
+    "thời gian giao hàng",
+    "phí ship",
+    "khu vực giao hàng",
+    "theo dõi đơn đang giao",
+    "giao hàng nhanh",
+    "giữ lạnh khi giao"
+  ],
+  "sample_questions": [
+    "Bao lâu thì nhận được hàng?",
+    "Cửa hàng giao đến những khu vực nào?",
+    "Có giao hàng hỏa tốc không?",
+    "Tôi đổi địa chỉ nhận hàng sau khi đặt được không?",
+    "Giao thiếu hàng thì làm sao?"
+  ],
+  "sections": [
+    {
+      "heading": "Phí giao hàng là bao nhiêu và khi nào được miễn phí?",
+      "content": "Phí giao hàng tiêu chuẩn và mức giá trị đơn hàng tối thiểu để được miễn phí giao hàng được lấy từ cài đặt hiện tại của cửa hàng. Bạn hỏi trợ lý \"phí giao hàng\" hoặc xem tại trang thanh toán để biết con số chính xác."
+    },
+    {
+      "heading": "Bao lâu thì nhận được hàng?",
+      "content": "Cửa hàng chưa công bố thời gian giao hàng cố định. Sau khi đặt, đơn lần lượt qua các trạng thái chờ xử lý, đã xác nhận, đang xử lý, đang giao và đã giao. Bạn theo dõi tiến độ trong mục đơn hàng, và nếu cần nhận hàng gấp thì hãy liên hệ cửa hàng trước khi đặt."
+    },
+    {
+      "heading": "Cửa hàng giao đến những khu vực nào?",
+      "content": "Cửa hàng chưa công bố danh sách khu vực giao hàng trong hệ thống. Bạn nhập địa chỉ nhận hàng khi đặt đơn. Nếu địa chỉ ở xa, hãy liên hệ cửa hàng để được xác nhận có giao được hay không trước khi thanh toán."
+    },
+    {
+      "heading": "Cửa hàng có giao hàng hỏa tốc hoặc giao trong 1 đến 2 giờ không?",
+      "content": "Hiện cửa hàng chưa có dịch vụ giao hỏa tốc và chưa cam kết giao trong một khung giờ cố định. Bạn có thể liên hệ cửa hàng để hỏi khả năng giao nhanh cho từng đơn."
+    },
+    {
+      "heading": "Cửa hàng có giao hàng định kỳ hằng tuần không?",
+      "content": "Hiện cửa hàng chưa có gói giao hàng định kỳ hoặc đặt hàng theo lịch. Mỗi lần cần hàng, bạn đặt một đơn mới trên website."
+    },
+    {
+      "heading": "Làm sao theo dõi đơn hàng đang giao?",
+      "content": "Bạn đăng nhập tài khoản và mở mục đơn hàng của tôi để xem trạng thái hiện tại. Trợ lý cũng có thể tra cứu giúp đơn hàng thuộc tài khoản của bạn khi bạn đã đăng nhập."
+    },
+    {
+      "heading": "Tôi đổi địa chỉ hoặc số điện thoại nhận hàng sau khi đặt được không?",
+      "content": "Hệ thống chưa cho sửa địa chỉ của đơn đã đặt. Nếu đơn vẫn ở trạng thái chờ xử lý, bạn có thể tự hủy rồi đặt lại với địa chỉ đúng. Nếu đơn đã sang trạng thái khác, hãy liên hệ cửa hàng để được hỗ trợ."
+    },
+    {
+      "heading": "Hàng tươi và đồ lạnh có được giữ lạnh khi giao không?",
+      "content": "Cửa hàng chưa công bố quy trình giữ lạnh riêng khi giao hàng. Khi nhận hàng, bạn nên kiểm tra và cho thực phẩm tươi vào tủ lạnh sớm, tốt nhất trong vòng 2 giờ, hoặc trong vòng 1 giờ nếu trời nóng trên 32°C."
+    },
+    {
+      "heading": "Nếu giao thiếu hoặc giao sai hàng thì sao?",
+      "content": "Hãy kiểm tra hàng ngay khi nhận và liên hệ cửa hàng sớm kèm mã đơn hàng và ảnh chụp sản phẩm. Trợ lý không tự xử lý bồi hoàn, nhân viên cửa hàng sẽ xem xét từng trường hợp."
+    }
+  ]
+}

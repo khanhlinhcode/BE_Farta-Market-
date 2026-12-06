@@ -1,0 +1,57 @@
+{
+  "source_id": "faq-returns-vi",
+  "title": "Đổi trả, hoàn tiền và khiếu nại",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "chính sách đổi trả",
+    "đổi trả hàng",
+    "hoàn tiền",
+    "trả hàng",
+    "hàng bị hỏng",
+    "khiếu nại",
+    "bảo hành",
+    "đặt nhầm đơn"
+  ],
+  "sample_questions": [
+    "Cửa hàng có chính sách đổi trả không?",
+    "Hàng tươi bị hỏng thì làm sao?",
+    "Có được hoàn tiền không?",
+    "Tôi đặt nhầm đơn thì làm sao?",
+    "Hàng đã mở bao bì còn đổi trả được không?"
+  ],
+  "sections": [
+    {
+      "heading": "Cửa hàng có chính sách đổi trả không?",
+      "content": "Hiện website chưa có chức năng đổi trả hoặc hoàn tiền tự động và cửa hàng chưa công bố thời hạn đổi trả cố định. Nếu sản phẩm có vấn đề, hãy liên hệ cửa hàng sớm kèm mã đơn hàng và ảnh chụp để được xem xét. Quyền lợi của bạn vẫn được bảo vệ theo Luật Bảo vệ quyền lợi người tiêu dùng 2023, có hiệu lực từ ngày 01/07/2024."
+    },
+    {
+      "heading": "Thực phẩm tươi bị hỏng hoặc không đạt chất lượng thì làm sao?",
+      "content": "Bạn hãy giữ nguyên sản phẩm và bao bì, chụp ảnh tình trạng hàng rồi liên hệ cửa hàng càng sớm càng tốt kể từ khi nhận hàng, kèm mã đơn hàng. Cửa hàng sẽ xem xét từng trường hợp và phản hồi cách xử lý."
+    },
+    {
+      "heading": "Cửa hàng có hoàn tiền không?",
+      "content": "Việc hoàn tiền do cửa hàng xem xét và xử lý trực tiếp, website và trợ lý không tự hoàn tiền. Nếu bạn đã chuyển khoản qua SePay mà cần hủy hoặc hoàn tiền, hãy liên hệ cửa hàng và cung cấp mã đơn hàng cùng thông tin giao dịch."
+    },
+    {
+      "heading": "Tôi đặt nhầm đơn hàng thì làm sao?",
+      "content": "Nếu đơn vẫn đang ở trạng thái chờ xử lý, bạn có thể tự hủy trong mục đơn hàng của tôi rồi đặt lại. Nếu đơn đã chuyển sang trạng thái khác thì không tự hủy được, hãy liên hệ cửa hàng."
+    },
+    {
+      "heading": "Hàng đã mở bao bì còn đổi trả được không?",
+      "content": "Cửa hàng chưa công bố quy định riêng cho hàng đã mở bao bì. Với thực phẩm, bạn nên giữ nguyên bao bì và ảnh chụp tình trạng hàng khi liên hệ để cửa hàng đánh giá."
+    },
+    {
+      "heading": "Cửa hàng có nhận lại vỏ hộp hoặc bao bì không?",
+      "content": "Hiện cửa hàng chưa có chương trình thu hồi vỏ hộp hoặc bao bì."
+    },
+    {
+      "heading": "Thực phẩm có được bảo hành không?",
+      "content": "Thực phẩm không áp dụng bảo hành. Bạn nên kiểm tra hạn sử dụng in trên bao bì khi nhận hàng và bảo quản đúng hướng dẫn."
+    }
+  ]
+}

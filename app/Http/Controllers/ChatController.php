@@ -197,6 +197,10 @@ class ChatController extends Controller
             if ($response === null) {
                 if ($route['intent'] === ChatIntent::Clarification || $route->semanticIntent === 'clarification') {
                     $shippingTopic = ($route['concepts']['topic_selection'] ?? null) === 'shipping';
+                    // The router found no route: search the approved FAQ by words and meaning before asking the user to pick a topic.
+                    if (! $shippingTopic && ($faq = $this->faqFallback($request, $validated['message'], $route, $english, $startedAt)) !== null) {
+                        return $faq;
+                    }
 
                     return $this->respond($request, [
                         'reply' => $english
@@ -742,6 +746,28 @@ class ChatController extends Controller
         }
 
         return $this->respond($request, $answer, $route, $startedAt, $retrievalMs);
+    }
+
+    private function faqFallback(
+        Request $request,
+        string $message,
+        ChatRouteFrame $route,
+        bool $english,
+        float $startedAt,
+    ): ?JsonResponse {
+        $retrievalStartedAt = microtime(true);
+        $retrieval = $this->knowledgeRetriever->retrieve($message, $english ? 'en' : 'vi', 'faq');
+        if ($retrieval['chunks'] === []) {
+            return null;
+        }
+        $answer = $this->knowledgeAnswer->answer($message, $retrieval, $english);
+        if (($answer['answer_status'] ?? null) !== 'verified') {
+            return null;
+        }
+        $answer['retrieval'] = ['mode' => $retrieval['mode'], 'vector_fallback' => $retrieval['vector_fallback']];
+        $this->rememberKnowledgeQuestion($request, $message);
+
+        return $this->respond($request, $answer, $route, $startedAt, (int) round((microtime(true) - $retrievalStartedAt) * 1000));
     }
 
     private function shippingResponse(

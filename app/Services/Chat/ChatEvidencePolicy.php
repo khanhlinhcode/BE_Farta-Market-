@@ -29,32 +29,25 @@ final class ChatEvidencePolicy
         'policy' => ['claim_type' => 'policy_overview', 'allowed_source_ids' => ['policy-index-vi'], 'allowed_authority' => 'approved_knowledge', 'structured_source' => null],
         'shipping' => ['claim_type' => 'current_shipping_value', 'allowed_source_ids' => ['site-settings'], 'allowed_authority' => 'structured', 'structured_source' => 'site-settings'],
         'contact' => ['claim_type' => 'current_contact_value', 'allowed_source_ids' => ['site-settings'], 'allowed_authority' => 'structured', 'structured_source' => 'site-settings'],
-        'shipping_policy' => ['claim_type' => 'shipping_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'returns' => ['claim_type' => 'return_or_refund_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'storage' => ['claim_type' => 'storage_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'organic_certification' => ['claim_type' => 'organic_certification', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'delivery_sla' => ['claim_type' => 'delivery_sla', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'packaging_return_policy' => ['claim_type' => 'packaging_return_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'supplier_provenance' => ['claim_type' => 'supplier_provenance', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'traceability_policy' => ['claim_type' => 'traceability_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'food_safety_certification' => ['claim_type' => 'food_safety_certification', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'warranty_policy' => ['claim_type' => 'warranty_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'bulk_order_policy' => ['claim_type' => 'bulk_order_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'cold_chain_policy' => ['claim_type' => 'cold_chain_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'privacy_policy' => ['claim_type' => 'privacy_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'price_match_policy' => ['claim_type' => 'price_match_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'subscription_policy' => ['claim_type' => 'subscription_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'express_delivery_policy' => ['claim_type' => 'express_delivery_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'loyalty_policy' => ['claim_type' => 'loyalty_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'fulfilment_compensation_policy' => ['claim_type' => 'fulfilment_compensation_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'opened_food_return_policy' => ['claim_type' => 'opened_food_return_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'returns_policy' => ['claim_type' => 'returns_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
-        'refund_policy' => ['claim_type' => 'refund_policy', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
         'product_usage_suitability' => ['claim_type' => 'product_usage_suitability', 'allowed_source_ids' => [], 'allowed_authority' => 'none', 'structured_source' => null],
     ];
 
+    /**
+     * Approved general FAQ sources (topic `faq`). Policy-style questions the router recognises but that have no
+     * dedicated guide (returns, shipping policy, privacy, storage, loyalty, certifications, ...) resolve to this
+     * one domain, so they are answered from approved text instead of refused. Health and suitability claims
+     * (`product_usage_suitability`) are deliberately not part of it.
+     */
+    private const FAQ_SOURCE_IDS = ['faq-fresh-food-vi', 'faq-privacy-vi', 'faq-products-vi', 'faq-promotions-vi', 'faq-returns-vi', 'faq-shipping-vi', 'faq-store-vi'];
+
+    private const FAQ_TOPICS = ['faq', 'returns', 'returns_policy', 'refund_policy', 'opened_food_return_policy', 'packaging_return_policy', 'shipping_policy', 'delivery_sla', 'express_delivery_policy', 'cold_chain_policy', 'storage', 'privacy_policy', 'loyalty_policy', 'bulk_order_policy', 'price_match_policy', 'subscription_policy', 'food_safety_certification', 'organic_certification', 'traceability_policy', 'supplier_provenance', 'warranty_policy', 'fulfilment_compensation_policy'];
+
     public function domain(string $topic): ChatEvidenceDomain
     {
+        if (in_array($topic, self::FAQ_TOPICS, true)) {
+            return new ChatEvidenceDomain('faq', 'faq_guidance', self::FAQ_SOURCE_IDS, 'approved_knowledge', null);
+        }
+
         $policy = self::DOMAINS[$topic] ?? [
             'claim_type' => 'unknown',
             'allowed_source_ids' => [],
@@ -136,6 +129,7 @@ final class ChatEvidencePolicy
                 $this->has($question, ['quen mat khau', 'forgot password', 'forgotten password', 'reset password', 'account recovery']) => ['quen mat khau'],
                 $this->has($question, ['khong thay mail', 'chua nhan email', 'gui lai email', 'resend', 'did not receive']) => ['gui lai email xac minh'],
                 $this->has($question, ['feature', 'chuc nang', 'require verified', 'yeu cau xac minh']) => ['cac chuc nang yeu cau xac minh'],
+                $this->has($question, ['khong can tai khoan', 'khong dang nhap', 'chua dang nhap', 'khach vang lai', 'guest']) => ['dat hang khi chua dang nhap'],
                 default => ['dang ky va xac minh email'],
             },
             'orders' => match (true) {
@@ -148,6 +142,10 @@ final class ChatEvidencePolicy
                 $this->has($question, ['het han', 'expired', 'expiry']) => ['yeu cau thanh toan het han'],
                 $this->has($question, ['noi dung', 'dung so tien', 'reference', 'transfer content']) => ['noi dung va so tien chuyen khoan'],
                 $this->has($question, ['who marks', 'ai danh dau', 'xac nhan', 'confirmed by']) => ['xac nhan thanh toan'],
+                $this->has($question, ['hoa don', 'vat', 'invoice']) => ['hoa don vat'],
+                $this->has($question, ['tra gop', 'installment']) => ['tra gop'],
+                $this->has($question, ['the tin dung', 'the ngan hang', 'vi dien tu', 'momo', 'zalopay', 'visa', 'mastercard', 'thanh toan bang the']) => ['the va vi dien tu'],
+                $this->has($question, ['phuong thuc', 'hinh thuc thanh toan', 'cach thanh toan', 'thanh toan gi', 'nhung cach']) => ['cac phuong thuc thanh toan'],
                 $this->has($question, ['cod', 'khi nhan hang', 'tien mat', 'cash on delivery', 'pay cash', 'cash when', 'courier arrives']) => ['thanh toan khi nhan hang', 'cod'],
                 default => ['thanh toan bang sepay'],
             },

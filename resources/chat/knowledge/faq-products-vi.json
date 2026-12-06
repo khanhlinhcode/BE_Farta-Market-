@@ -1,0 +1,53 @@
+{
+  "source_id": "faq-products-vi",
+  "title": "Sản phẩm, chứng nhận và nguồn gốc",
+  "locale": "vi",
+  "topic": "faq",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "chứng nhận hữu cơ",
+    "VietGAP",
+    "nguồn gốc xuất xứ",
+    "truy xuất nguồn gốc",
+    "nhà cung cấp",
+    "an toàn thực phẩm",
+    "hạn sử dụng",
+    "hết hàng",
+    "tình trạng còn hàng"
+  ],
+  "sample_questions": [
+    "Sản phẩm có chứng nhận hữu cơ hoặc VietGAP không?",
+    "Nguồn gốc xuất xứ sản phẩm ở đâu?",
+    "Sản phẩm hết hàng thì sao?",
+    "Xem hạn sử dụng ở đâu?"
+  ],
+  "sections": [
+    {
+      "heading": "Sản phẩm có chứng nhận hữu cơ hoặc VietGAP không?",
+      "content": "Hệ thống chưa lưu thông tin chứng nhận riêng cho từng sản phẩm. Nếu một sản phẩm có chứng nhận hoặc thông tin nguồn gốc, thông tin đó nằm trong phần mô tả sản phẩm. Nếu bạn không thấy, hãy hỏi trực tiếp cửa hàng trước khi mua."
+    },
+    {
+      "heading": "Nguồn gốc xuất xứ và nhà cung cấp của sản phẩm là gì?",
+      "content": "Cửa hàng chưa công bố danh sách nhà cung cấp trong hệ thống. Thông tin xuất xứ của từng sản phẩm, nếu có, nằm ở phần mô tả sản phẩm. Bạn cũng có thể xem nhãn trên bao bì khi nhận hàng hoặc hỏi cửa hàng."
+    },
+    {
+      "heading": "Cửa hàng có truy xuất được nguồn gốc không?",
+      "content": "Cửa hàng chưa công bố chính sách truy xuất nguồn gốc. Bạn hãy liên hệ cửa hàng kèm tên sản phẩm hoặc mã đơn nếu cần biết nguồn gốc của một lô hàng cụ thể."
+    },
+    {
+      "heading": "Cửa hàng có giấy chứng nhận an toàn thực phẩm không?",
+      "content": "Cửa hàng chưa công bố giấy chứng nhận an toàn thực phẩm trong hệ thống. Bạn có thể liên hệ cửa hàng để được cung cấp thông tin này."
+    },
+    {
+      "heading": "Sản phẩm hết hàng thì sao?",
+      "content": "Tồn kho được kiểm tra lại từ dữ liệu hiện tại. Sản phẩm hiển thị hết hàng thì chưa thể đặt. Hiện website chưa có tính năng báo khi hàng về, bạn có thể thêm sản phẩm vào danh sách yêu thích để dễ tìm lại."
+    },
+    {
+      "heading": "Xem hạn sử dụng của sản phẩm ở đâu?",
+      "content": "Hạn sử dụng được in trên bao bì sản phẩm. Hãy kiểm tra khi nhận hàng và dùng trước hạn, đồng thời bảo quản đúng hướng dẫn trên nhãn."
+    }
+  ]
+}

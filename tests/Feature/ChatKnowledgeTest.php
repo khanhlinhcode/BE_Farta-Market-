@@ -8,6 +8,7 @@ use App\Services\Chat\ChatKnowledgeSyncService;
 use App\Services\Chat\ChatVectorSearch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 uses(RefreshDatabase::class);
 
@@ -497,5 +498,129 @@ it('fails closed after one repair when evidence quotes are fabricated', function
 
     expect($result['answer_status'])->toBe('refused_unverified')
         ->and($result['citations'])->toBe([]);
+    Http::assertSentCount(2);
+});
+
+/** @return array<string, mixed> */
+function groqRetrieval(string $content = 'Khách hàng đã xác minh có thể tạo yêu cầu thanh toán SePay.'): array
+{
+    return [
+        'chunks' => [[
+            'source_id' => 'payment-guide-vi', 'title' => 'Thanh toán', 'section' => 'Thanh toán bằng SePay',
+            'topic' => 'payment', 'authority' => 'approved_knowledge', 'evidence_eligible' => true,
+            'owner' => 'Farta Market', 'status' => 'published',
+            'content' => $content,
+        ]],
+        'queries' => ['thanh toan sepay'], 'mode' => 'sparse', 'vector_fallback' => false,
+        'required_evidence_domain' => app(\App\Services\Chat\ChatEvidencePolicy::class)->domain('payment'),
+    ];
+}
+
+/** @return array<string, mixed> */
+function groqReply(array $payload, string $finish = 'stop'): array
+{
+    return ['choices' => [['finish_reason' => $finish, 'message' => ['content' => json_encode($payload)]]]];
+}
+
+function groqConfigured(): void
+{
+    config()->set('services.ai_chat.knowledge_generation_enabled', true);
+    config()->set('services.ai_chat.driver', 'groq');
+    config()->set('services.ai_chat.key', 'test-key');
+    config()->set('services.ai_chat.base_url', 'https://groq.test');
+}
+
+it('retries once after a short Groq rate limit and uses the generated answer', function () {
+    groqConfigured();
+    Sleep::fake();
+    $content = 'Khách hàng đã xác minh có thể tạo yêu cầu thanh toán SePay.';
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(['error' => ['message' => 'Rate limit reached']], 429, ['retry-after' => '2'])
+        ->push(groqReply(['answer' => 'Bạn có thể thanh toán bằng SePay.', 'claims' => [['claim' => 'Có SePay', 'citation_index' => 0, 'evidence' => $content]]]))
+        ->push(groqReply(['supported' => true, 'invalid_claim_indexes' => []]));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval($content), false);
+
+    expect($result['answer_status'])->toBe('verified')
+        ->and($result['reply'])->toBe('Bạn có thể thanh toán bằng SePay.');
+    Http::assertSentCount(3);
+    Sleep::assertSleptTimes(1);
+});
+
+it('does not wait when Groq says the limit resets in a long time', function () {
+    groqConfigured();
+    Sleep::fake();
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(['error' => ['message' => 'Daily limit']], 429, ['retry-after' => '3600']);
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
+
+    expect($result['answer_status'])->toBe('verified')
+        ->and($result['reply'])->toBe('Khách hàng đã xác minh có thể tạo yêu cầu thanh toán SePay.');
+    Http::assertSentCount(1);
+    Sleep::assertNeverSlept();
+});
+
+it('serves the approved source text when the model output is cut off by the token limit', function () {
+    groqConfigured();
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(['choices' => [['finish_reason' => 'length', 'message' => ['content' => '{"answer":"Bạn có thể']]]]);
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
+
+    expect($result['answer_status'])->toBe('verified')
+        ->and($result['reply'])->toBe('Khách hàng đã xác minh có thể tạo yêu cầu thanh toán SePay.')
+        ->and($result['citations'][0]['source_id'])->toBe('payment-guide-vi');
+    Http::assertSentCount(1);
+});
+
+it('gives reasoning models enough completion tokens by default and honours the config', function () {
+    groqConfigured();
+    Http::fakeSequence('https://groq.test/chat/completions')->push(groqReply(['x' => 1]))->push(groqReply(['x' => 1]));
+
+    app(\App\Services\Chat\ChatProvider::class)->structured([['role' => 'user', 'content' => 'hi']], 'sys', ['type' => 'object']);
+    Http::assertSent(fn ($request) => $request['max_completion_tokens'] === 1536);
+
+    config()->set('services.ai_chat.max_completion_tokens', 900);
+    app(\App\Services\Chat\ChatProvider::class)->structured([['role' => 'user', 'content' => 'hi']], 'sys', ['type' => 'object']);
+    Http::assertSent(fn ($request) => $request['max_completion_tokens'] === 900);
+});
+
+it('skips the semantic verifier for plain answers in risky mode', function () {
+    groqConfigured();
+    config()->set('services.ai_chat.semantic_verification', 'risky');
+    $plain = 'Khách hàng quét mã QR để thanh toán SePay.';
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(groqReply(['answer' => 'Quét mã QR để thanh toán.', 'claims' => [['claim' => 'Quét QR', 'citation_index' => 0, 'evidence' => $plain]]]));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval($plain), false);
+
+    expect($result['answer_status'])->toBe('verified')->and($result['reply'])->toBe('Quét mã QR để thanh toán.');
+    Http::assertSentCount(1);
+});
+
+it('still runs the semantic verifier in risky mode when the answer carries a number', function () {
+    groqConfigured();
+    config()->set('services.ai_chat.semantic_verification', 'risky');
+    $priced = 'Đơn hàng được giữ trong 30 phút để thanh toán.';
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(groqReply(['answer' => 'Đơn được giữ 30 phút.', 'claims' => [['claim' => '30 phút', 'citation_index' => 0, 'evidence' => $priced]]]))
+        ->push(groqReply(['supported' => true, 'invalid_claim_indexes' => []]));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('Giữ đơn bao lâu?', groqRetrieval($priced), false);
+
+    expect($result['answer_status'])->toBe('verified');
+    Http::assertSentCount(2);
+});
+
+it('verifies every answer semantically by default', function () {
+    groqConfigured();
+    $plain = 'Khách hàng quét mã QR để thanh toán SePay.';
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(groqReply(['answer' => 'Quét mã QR để thanh toán.', 'claims' => [['claim' => 'Quét QR', 'citation_index' => 0, 'evidence' => $plain]]]))
+        ->push(groqReply(['supported' => true, 'invalid_claim_indexes' => []]));
+
+    app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval($plain), false);
+
     Http::assertSentCount(2);
 });

@@ -50,12 +50,12 @@ final class ChatKnowledgeAnswerService
             $candidate = $this->timedGenerate($question, $chunks, null, $english, $generationMs);
             $validation = $this->validateStructure($candidate, $chunks);
             $verified = $validation['valid']
-                && $this->timedVerify($question, $candidate, $chunks, $verificationMs);
+                && (! $this->needsSemanticCheck($candidate) || $this->timedVerify($question, $candidate, $chunks, $verificationMs));
             if (! $verified) {
                 $candidate = $this->timedGenerate($question, $chunks, 'The previous answer failed evidence validation. Use only exact quotes and supported claims.', $english, $generationMs);
                 $validation = $this->validateStructure($candidate, $chunks);
                 $verified = $validation['valid']
-                    && $this->timedVerify($question, $candidate, $chunks, $verificationMs);
+                    && (! $this->needsSemanticCheck($candidate) || $this->timedVerify($question, $candidate, $chunks, $verificationMs));
             }
             if (! $verified) {
                 return $this->withTelemetry($this->refused($english, 'verification_failed'), $generationMs, $verificationMs);
@@ -69,13 +69,33 @@ final class ChatKnowledgeAnswerService
                 'answer_status' => 'verified',
                 'citations' => $indices->map(fn (int $index) => $this->citation($chunks[$index]))->all(),
             ], $generationMs, $verificationMs);
-        } catch (RequestException|ConnectionException) {
-            // Provider outage or rate limit (e.g. Groq 429). No model output is involved, so the
+        } catch (RequestException|ConnectionException|ChatProviderTruncatedException) {
+            // Provider outage, rate limit (e.g. Groq 429) or output cut off by the token limit. No usable model output is involved, so the
             // approved source text is as safe as with generation off: degrade instead of refusing.
             return $this->extract($chunks[0], $generationMs, $verificationMs);
         } catch (Throwable) {
             return $this->withTelemetry($this->refused($english, 'verification_failed'), $generationMs, $verificationMs);
         }
+    }
+
+    /**
+     * Quotes are always checked exactly in PHP. The extra LLM entailment call is the costly part, so
+     * `risky` mode only runs it for answers carrying numbers, negations or money/refund wording.
+     * Any other value (including the default) keeps the original behaviour: verify every answer.
+     *
+     * @param  array<string, mixed>  $candidate
+     */
+    private function needsSemanticCheck(array $candidate): bool
+    {
+        if (config('services.ai_chat.semantic_verification', 'always') !== 'risky') {
+            return true;
+        }
+        $text = (string) ($candidate['answer'] ?? '');
+        foreach ((array) ($candidate['claims'] ?? []) as $claim) {
+            $text .= ' '.(is_array($claim) ? (string) ($claim['claim'] ?? '') : '');
+        }
+
+        return preg_match('/\d|(?<!\p{L})(không|chưa|cấm|miễn|hoàn|not|never|cannot|free|refund)(?!\p{L})/iu', $text) === 1;
     }
 
     /** @param array<string, mixed> $chunk @return array<string, mixed> */

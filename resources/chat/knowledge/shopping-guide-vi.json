@@ -11,12 +11,19 @@
     "hướng dẫn mua hàng",
     "chính sách giỏ hàng",
     "cách đặt hàng",
-    "mã giảm giá"
+    "mã giảm giá",
+    "coupon",
+    "voucher",
+    "giỏ hàng"
   ],
   "sample_questions": [
     "Tôi mua hàng như thế nào?",
     "Chatbot có thể thêm sản phẩm vào giỏ không?",
-    "Giá và tồn kho được kiểm tra khi nào?"
+    "Giá và tồn kho được kiểm tra khi nào?",
+    "Mã giảm giá được kiểm tra những điều kiện nào?",
+    "Chatbot có tự thêm sản phẩm vào giỏ không?",
+    "Trước khi đặt hàng tôi cần kiểm tra những gì?",
+    "Tìm sản phẩm theo danh mục như thế nào?"
   ],
   "sections": [
     {

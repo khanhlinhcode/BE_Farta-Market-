@@ -446,6 +446,29 @@ it('refuses to write vectors outside a dedicated Farta collection', function () 
     Http::assertNothingSent();
 });
 
+it('serves the approved source text when the generation provider is rate limited', function () {
+    config()->set('services.ai_chat.knowledge_generation_enabled', true);
+    config()->set('services.ai_chat.driver', 'groq');
+    config()->set('services.ai_chat.key', 'test-key');
+    config()->set('services.ai_chat.base_url', 'https://groq.test');
+    Http::fake(['https://groq.test/chat/completions' => Http::response(['error' => ['message' => 'Rate limit reached']], 429)]);
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', [
+        'chunks' => [[
+            'source_id' => 'payment-guide-vi', 'title' => 'Thanh toán', 'section' => 'Thanh toán bằng SePay',
+            'topic' => 'payment', 'authority' => 'approved_knowledge', 'evidence_eligible' => true,
+            'owner' => 'Farta Market', 'status' => 'published',
+            'content' => 'Khách hàng đã xác minh có thể tạo yêu cầu thanh toán SePay.',
+        ]],
+        'queries' => ['thanh toan sepay'], 'mode' => 'sparse', 'vector_fallback' => false,
+        'required_evidence_domain' => app(\App\Services\Chat\ChatEvidencePolicy::class)->domain('payment'),
+    ], false);
+
+    expect($result['answer_status'])->toBe('verified')
+        ->and($result['reply'])->toBe('Khách hàng đã xác minh có thể tạo yêu cầu thanh toán SePay.')
+        ->and($result['citations'][0]['source_id'])->toBe('payment-guide-vi');
+});
+
 it('fails closed after one repair when evidence quotes are fabricated', function () {
     config()->set('services.ai_chat.knowledge_generation_enabled', true);
     config()->set('services.ai_chat.driver', 'groq');

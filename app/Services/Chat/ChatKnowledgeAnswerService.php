@@ -2,6 +2,8 @@
 
 namespace App\Services\Chat;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Throwable;
 
 final class ChatKnowledgeAnswerService
@@ -39,14 +41,7 @@ final class ChatKnowledgeAnswerService
         }
 
         if (! config('services.ai_chat.knowledge_generation_enabled', false) || ! $this->provider->supportsStructuredOutput()) {
-            $chunk = $chunks[0];
-
-            return $this->withTelemetry([
-                'reply' => $chunk['content'],
-                'source' => 'knowledge',
-                'answer_status' => 'verified',
-                'citations' => [$this->citation($chunk)],
-            ]);
+            return $this->extract($chunks[0]);
         }
 
         $generationMs = 0;
@@ -74,9 +69,24 @@ final class ChatKnowledgeAnswerService
                 'answer_status' => 'verified',
                 'citations' => $indices->map(fn (int $index) => $this->citation($chunks[$index]))->all(),
             ], $generationMs, $verificationMs);
+        } catch (RequestException|ConnectionException) {
+            // Provider outage or rate limit (e.g. Groq 429). No model output is involved, so the
+            // approved source text is as safe as with generation off: degrade instead of refusing.
+            return $this->extract($chunks[0], $generationMs, $verificationMs);
         } catch (Throwable) {
             return $this->withTelemetry($this->refused($english, 'verification_failed'), $generationMs, $verificationMs);
         }
+    }
+
+    /** @param array<string, mixed> $chunk @return array<string, mixed> */
+    private function extract(array $chunk, int $generationMs = 0, int $verificationMs = 0): array
+    {
+        return $this->withTelemetry([
+            'reply' => $chunk['content'],
+            'source' => 'knowledge',
+            'answer_status' => 'verified',
+            'citations' => [$this->citation($chunk)],
+        ], $generationMs, $verificationMs);
     }
 
     /** @param array<int, array<string, mixed>> $chunks @param int $elapsedMs */

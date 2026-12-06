@@ -604,6 +604,8 @@ class ChatController extends Controller
             'suggested_actions' => $suggestedActions->values()->all(),
             'citations' => $citations->unique('source_id')->values()->all(),
             'source' => 'multi-source',
+            // Verified only when every part was verified on its own.
+            ...($subresponses !== [] && collect($subresponses)->every(fn (array $part): bool => $part['status'] === 'verified') ? ['answer_status' => 'verified'] : []),
             'composition' => 'parallel',
             'subresponses' => $subresponses,
         ], $route, $startedAt, $retrievalMs);

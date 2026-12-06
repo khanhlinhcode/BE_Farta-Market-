@@ -825,3 +825,14 @@ it('answers account verification questions from the section that matches them', 
     ['Chưa nhận được email xác minh tài khoản thì làm sao?', 'Gửi lại email xác minh'],
     ['Chưa xác minh email thì dùng được mã giảm giá và viết đánh giá không?', 'Các chức năng yêu cầu xác minh'],
 ]);
+
+it('marks a compound knowledge answer verified when every part is', function () {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    Http::preventStrayRequests();
+
+    $this->postJson('/api/chat', ['message' => 'Muốn mua hàng bằng SePay và dùng coupon thì mình phải chuẩn bị gì trước?'])
+        ->assertOk()
+        ->assertJsonPath('source', 'multi-source')
+        ->assertJsonPath('answer_status', 'verified');
+});

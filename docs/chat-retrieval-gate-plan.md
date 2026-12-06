@@ -127,3 +127,12 @@ shop vocabulary decides OUT / NEAR / IN. Offline on the dataset: 0 `out` accepte
 Without the vector index the gate fails open (old behaviour). Wired in `ChatController` at the knowledge route,
 the clarification fallback, the empty catalog result and the empty retrieval path. Costs one extra Qdrant query on
 those paths. Remaining: enable on staging after merge and run `scripts/chat_benchmark.py` plus the 16-question probe.
+
+### Staging result (2026-12-07, after PR #21)
+
+- Live on `farta-staging` (the only environment; Northflank builds `main`).
+- Probe: "mưa", "bitcoin", "đội tuyển", "bánh mì tại nhà" get the out-of-scope reply; "giảm cân", "cài lại Windows"
+  get the no-approved-information reply; password, return, shipping fee and meat storage questions still answered.
+- `scripts/chat_benchmark.py`: 22/25 (baseline 13/25). Open failures: QR-expiry fact wording, and two compound
+  questions (email verification + coupon, SePay + coupon).
+- Phases: P3/P4 are superseded by the scope gate; a separate relevance gate for the FAQ path was not built.

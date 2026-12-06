@@ -16,9 +16,23 @@ final class ChatVectorSearch
         return (bool) config('services.ai_chat.qdrant_inference_enabled', false);
     }
 
-    /** @return array<int, int> chunk database IDs in rank order */
-    /** @param array<int, string> $allowedSourceIds */
+    /**
+     * @param  array<int, string>  $allowedSourceIds
+     * @return array<int, int> chunk database IDs in rank order
+     */
     public function search(string $query, int $limit = 5, array $allowedSourceIds = [], ?string $topic = null): array
+    {
+        return array_column($this->searchScored($query, $limit, $allowedSourceIds, $topic), 'id');
+    }
+
+    /**
+     * Same query as search(), keeping the cosine score Qdrant returns. The score is a relevance signal only,
+     * never evidence authority.
+     *
+     * @param  array<int, string>  $allowedSourceIds
+     * @return array<int, array{id: int, score: float}> in rank order
+     */
+    public function searchScored(string $query, int $limit = 5, array $allowedSourceIds = [], ?string $topic = null): array
     {
         if (! $this->syncEnabled()) {
             throw new RuntimeException('Qdrant Cloud Inference is disabled.');
@@ -52,9 +66,10 @@ final class ChatVectorSearch
             ->throw()->json('result.points', []);
 
         return collect(is_array($points) ? $points : [])
-            ->map(fn ($point) => $point['payload']['chunk_id'] ?? null)
-            ->filter(fn ($id) => is_int($id) || ctype_digit((string) $id))
-            ->map(fn ($id) => (int) $id)->unique()->values()->all();
+            ->map(fn ($point) => ['id' => $point['payload']['chunk_id'] ?? null, 'score' => (float) ($point['score'] ?? 0.0)])
+            ->filter(fn (array $hit) => is_int($hit['id']) || ctype_digit((string) $hit['id']))
+            ->map(fn (array $hit) => ['id' => (int) $hit['id'], 'score' => $hit['score']])
+            ->unique('id')->values()->all();
     }
 
     public function syncDocument(ChatKnowledgeDocument $document): int

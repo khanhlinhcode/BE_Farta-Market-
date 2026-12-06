@@ -227,19 +227,21 @@ final class ChatConceptExtractor
         $availabilitySearch = preg_match('/\b(?:do you|does (?:the )?(?:shop|store))\s+(?:sell|carry|have)\b/', $message) === 1
             || preg_match('/^(?:shop|cua hang)?\s*co\s+.+\s+(?:khong|ko|k)\b/', $message) === 1
             || preg_match('/\b(?:hien thi|show me)\s+(?:san pham\s+)?[^?!.]+/', $message) === 1;
-        $detailCue = $this->matches($message, [
+        // "giảm giá" (discount) and "đánh giá" (review) are not about a product price.
+        $priceWords = (string) preg_replace('/\b(?:giam|danh)\s+gia\b/', ' ', $message);
+        $detailCue = $this->matches($priceWords, [
             'gia', 'niem yet', 'bao nhieu', 'bao nhiu', 'how much', 'ton kho', 'so ton', 'so luong', 'so luong ton', 'kiem kho', 'inventory', 'stock', 'con hang', 'co hang', 'con ban', 'con san de ban', 'co ban', 'co san',
             'con ton', 'con kho', 'con dung', 'con may', 'con chinh xac', 'may hop', 'con khong', 'het hang', 'het kho', 'het khoi kho', 'het chua', 'het hay', 'van con', 'dang het', 'dang ban', 'san hang', 'trong kho', 'available', 'in stock', 'category',
             'khi nao het', 'con de mua', 'con mua duoc', 'co the dat mua', 'van con san', 'so hang ton', 'still buy', 'still sell', 'still sellable', 'still purchasable', 'sellable', 'can be purchased', 'nhom hang', 'nhom san pham', 'thuoc nhom', 'thuoc danh muc', 'thuoc loai', 'which group', 'belongs to', 'cost', 'costs', 'has what price', 'per item', 'price',
         ]);
         $explicitPriceCue = $this->matches($message, [
             'don gia', 'bao gia', 'niem yet', 'bao tien', 'nhieu tien', 'price', 'price check', 'listed price', 'current price', 'quote the price', 'cost', 'costs', 'per item',
-        ]) || preg_match('/(?<!giam )\bgia\b(?!\s+dinh)/', $message) === 1
+        ]) || preg_match('/(?<!giam )(?<!danh )\bgia\b(?!\s+dinh)/', $message) === 1
             || preg_match('/\b\d+(?:[.,]\d+)+\s*(?:đồng|dong|vnd)\b/ui', $raw) === 1;
         $priceCue = ! $shippingReference && ($this->matches($message, [
             'don gia', 'bao gia', 'niem yet', 'bao nhieu', 'bao nhiu', 'nhiu tien',
             'price', 'price check', 'listed price', 'current price', 'quote the price', 'how much', 'cost', 'costs', 'per item',
-        ]) || preg_match('/\bgia\b(?!\s+dinh)/', $message) === 1);
+        ]) || preg_match('/(?<!giam )(?<!danh )\bgia\b(?!\s+dinh)/', $message) === 1);
         $stockCue = $this->matches($message, [
             'ton kho', 'so ton', 'so luong ton', 'kiem kho', 'con hang', 'co hang', 'con ban',
             'con ton', 'con kho', 'trong kho', 'con may', 'con nhiu', 'con nhieu', 'con bao nhieu', 'het hang', 'het kho', 'het chua', 'van con', 'dang het',

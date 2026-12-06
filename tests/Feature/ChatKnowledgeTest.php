@@ -836,3 +836,15 @@ it('marks a compound knowledge answer verified when every part is', function () 
         ->assertJsonPath('source', 'multi-source')
         ->assertJsonPath('answer_status', 'verified');
 });
+
+it('does not read "đánh giá" (review) or "giảm giá" (discount) as a price question', function () {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    Http::preventStrayRequests();
+
+    $this->postJson('/api/chat', ['message' => 'Chưa xác minh email thì dùng được mã giảm giá và viết đánh giá không?'])
+        ->assertOk()
+        ->assertJsonPath('source', 'knowledge')
+        ->assertJsonPath('answer_status', 'verified')
+        ->assertJsonPath('citations.0.source_id', 'account-guide-vi');
+});

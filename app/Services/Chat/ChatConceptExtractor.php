@@ -121,6 +121,11 @@ final class ChatConceptExtractor
             'khi nao', 'when can', 'status flow', 'order statuses', 'trang thai don hang nao',
             'chatbot co huy don', 'another account s order',
         ]) || (! preg_match('/\b\d{1,18}\b/', $message) && $this->matches($message, ['tai khoan khac']));
+        // Generic "which statuses exist / can it still be cancelled" questions are policy, not a lookup of the caller's own order.
+        $orderGuidanceCue = $orderGuidanceCue
+            || ($this->matches($message, ['nhung trang thai nao', 'cac trang thai don', 'huy duoc khong'])
+                && ! preg_match('/\b\d{1,18}\b/', $message)
+                && ! $this->matches($message, ['cua toi', 'cua minh', 'cua tui', 'cua em', 'my order', 'my orders']));
         $unauthenticatedOrderRead = $orderReference && $this->matches($message, ['chua login', 'without login', 'khong dang nhap']) && $readCue;
         $orderRead = ! $purchaseSession && ! $orderGuidanceCue && ($specificOrderReference || $unauthenticatedOrderRead) && ($readCue || $orderStatusPhrase || $this->matches($message, [
             'gan day', 'gan nhat', 'moi nhat', 'vua qua', 'truoc', 'lich su', 'cua toi', 'cua minh', 'cua tui', 'recently',

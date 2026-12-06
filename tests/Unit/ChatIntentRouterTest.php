@@ -28,6 +28,12 @@ it('routes only known intents with validated structured filters', function (stri
     ['giai thich chinh sach cua shop', ChatIntent::KnowledgeQuery],
     ['Hướng dẫn mua hàng tại Farta Market như thế nào?', ChatIntent::KnowledgeQuery],
     ['Tôi quên mật khẩu thì lấy lại tài khoản như thế nào?', ChatIntent::KnowledgeQuery],
+    ['Một đơn hàng ở Farta thường có những trạng thái nào?', ChatIntent::KnowledgeQuery],
+    ['Đơn hàng đã chuyển sang trạng thái đang giao thì khách còn tự hủy được không?', ChatIntent::KnowledgeQuery],
+    ['Các trạng thái đơn hàng là gì?', ChatIntent::KnowledgeQuery],
+    // Personal or numbered order questions must keep reading the caller's own order.
+    ['Trạng thái đơn hàng của tôi thế nào?', ChatIntent::OrderQuery],
+    ['Đơn hàng của tôi hủy được không?', ChatIntent::OrderQuery],
     ['Xin chào', ChatIntent::GeneralChat],
     ['Đánh dấu đã thanh toán', ChatIntent::Unsupported],
 ]);

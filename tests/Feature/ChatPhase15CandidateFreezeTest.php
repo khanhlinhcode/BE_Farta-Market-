@@ -4,7 +4,7 @@ use Tests\Support\ChatFixtureAudit;
 
 it('freezes the post-Phase 15 engineering candidate revision', function () {
     $parent = 'eb4d5d239789eeb087185e93612516090ad2c7760c7b18febf5a995d1327ce41';
-    $candidate = 'ec2dbd9d178cf87a0b3eebf8e4d5bb5914af1461a227b23600bdd2a1a05b656a';
+    $candidate = '3857b502ad9b03af7d57541ba3ad1397279aed15a6ef3775d157b6fda7beac14';
 
     expect(ChatFixtureAudit::runtimeHash())
         ->toBe($candidate)

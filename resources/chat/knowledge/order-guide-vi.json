@@ -11,12 +11,19 @@
     "chính sách đơn hàng",
     "theo dõi đơn",
     "hủy đơn",
-    "trạng thái đơn"
+    "trạng thái đơn",
+    "trạng thái đơn hàng",
+    "theo dõi đơn hàng"
   ],
   "sample_questions": [
     "Tôi xem đơn hàng ở đâu?",
     "Khi nào tôi có thể hủy đơn?",
-    "Chatbot có đổi trạng thái đơn được không?"
+    "Chatbot có đổi trạng thái đơn được không?",
+    "Đơn hàng có những trạng thái nào?",
+    "Khi nào tôi được tự hủy đơn?",
+    "Đơn đang giao thì còn hủy được không?",
+    "Chatbot có hủy đơn giúp tôi được không?",
+    "Tôi xem đơn hàng của mình ở đâu?"
   ],
   "sections": [
     {

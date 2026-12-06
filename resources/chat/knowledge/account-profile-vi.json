@@ -1,0 +1,36 @@
+{
+  "locale": "vi",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "source_id": "account-profile-vi",
+  "title": "Hồ sơ và sổ địa chỉ khách hàng",
+  "topic": "account",
+  "aliases": [
+    "sổ địa chỉ",
+    "địa chỉ mặc định",
+    "ảnh đại diện",
+    "đổi mật khẩu"
+  ],
+  "sample_questions": [
+    "Làm sao thêm địa chỉ nhận hàng?",
+    "Tôi đặt địa chỉ mặc định thế nào?",
+    "Đổi mật khẩu ở đâu?",
+    "Tôi có thể đổi ảnh đại diện không?"
+  ],
+  "sections": [
+    {
+      "heading": "Sổ địa chỉ giao hàng",
+      "content": "Khách hàng đã đăng nhập có thể lưu nhiều địa chỉ nhận hàng. Mỗi địa chỉ gồm nhãn, tên người nhận, số điện thoại và địa chỉ chi tiết. Địa chỉ đầu tiên được đặt làm mặc định; khách hàng có thể chọn địa chỉ mặc định khác, sửa hoặc xóa địa chỉ của chính mình."
+    },
+    {
+      "heading": "Hồ sơ và ảnh đại diện",
+      "content": "Khách hàng đã đăng nhập có thể cập nhật thông tin hồ sơ và tải lên ảnh đại diện trong phần tài khoản."
+    },
+    {
+      "heading": "Đổi mật khẩu",
+      "content": "Khách hàng đã đăng nhập có thể đổi mật khẩu trong phần hồ sơ tài khoản. Nếu không nhớ mật khẩu, khách hàng dùng chức năng quên mật khẩu để nhận liên kết đặt lại qua email."
+    }
+  ]
+}

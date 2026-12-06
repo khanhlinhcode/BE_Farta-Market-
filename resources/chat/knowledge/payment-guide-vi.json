@@ -11,12 +11,20 @@
     "chính sách thanh toán",
     "phương thức thanh toán",
     "trả tiền khi nhận hàng",
-    "chuyển khoản SePay"
+    "chuyển khoản SePay",
+    "COD",
+    "mã QR chuyển khoản",
+    "hết hạn thanh toán"
   ],
   "sample_questions": [
     "Shop hỗ trợ thanh toán gì?",
     "Tôi có thể thanh toán COD không?",
-    "Thanh toán SePay được xác nhận như thế nào?"
+    "Thanh toán SePay được xác nhận như thế nào?",
+    "Thanh toán SePay cần điều kiện gì?",
+    "Chuyển khoản sai nội dung thì sao?",
+    "Mã QR hết hạn thì đơn hàng thế nào?",
+    "Ai xác nhận đơn đã được thanh toán?",
+    "Shop có cho thanh toán khi nhận hàng không?"
   ],
   "sections": [
     {

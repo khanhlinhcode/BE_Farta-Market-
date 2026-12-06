@@ -1,0 +1,49 @@
+{
+  "source_id": "food-storage-vi",
+  "title": "Hướng dẫn bảo quản thực phẩm",
+  "locale": "vi",
+  "topic": "policy",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "aliases": [
+    "bảo quản thực phẩm",
+    "bảo quản thịt bò",
+    "bảo quản tủ lạnh",
+    "hạn dùng sau khi mua"
+  ],
+  "sample_questions": [
+    "Thịt bò mua về để tủ lạnh được mấy ngày?",
+    "Chuối có nên cho vào tủ lạnh không?",
+    "Táo bảo quản được bao lâu?",
+    "Nhiệt độ tủ lạnh bao nhiêu là an toàn?",
+    "Đồ ăn thừa để được bao lâu?"
+  ],
+  "sections": [
+    {
+      "heading": "Nhiệt độ tủ lạnh và tủ đông",
+      "content": "Tủ lạnh nên giữ ở 4°C (40°F) hoặc thấp hơn và tủ đông ở -18°C (0°F) hoặc thấp hơn. Nên dùng nhiệt kế để kiểm tra nhiệt độ thực tế."
+    },
+    {
+      "heading": "Quy tắc 2 giờ",
+      "content": "Thực phẩm dễ hỏng nên được cho vào tủ lạnh trong vòng 2 giờ sau khi mua hoặc sau khi nấu, và trong vòng 1 giờ nếu nhiệt độ ngoài trời trên 32°C. Thực phẩm để ở nhiệt độ phòng quá thời gian này nên bỏ đi."
+    },
+    {
+      "heading": "Thịt bò tươi",
+      "content": "Thịt bò miếng, bít tết hoặc bắp để trong ngăn lạnh được khoảng 3 đến 5 ngày và trong ngăn đông khoảng 4 đến 12 tháng. Thịt bò xay hoặc thịt bò nạt cắt vụn để ngăn lạnh chỉ nên dùng trong 1 đến 2 ngày và để ngăn đông khoảng 3 đến 4 tháng."
+    },
+    {
+      "heading": "Chuối",
+      "content": "Chuối không nên cho vào tủ lạnh. Nên để chuối ở nơi khô ráo, nhiệt độ khoảng 15°C đến 21°C."
+    },
+    {
+      "heading": "Táo",
+      "content": "Táo để trong ngăn mát tủ lạnh có thể bảo quản khoảng 4 đến 6 tuần, hoặc khoảng 3 tuần nếu để ở nơi khô ráo trong nhà."
+    },
+    {
+      "heading": "Thức ăn đã nấu và đồ ăn thừa",
+      "content": "Thức ăn đã nấu chín và đồ ăn thừa để trong ngăn lạnh được khoảng 3 đến 4 ngày và trong ngăn đông khoảng 2 đến 3 tháng."
+    }
+  ]
+}

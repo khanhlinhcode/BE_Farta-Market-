@@ -11,12 +11,19 @@
     "chính sách tài khoản",
     "xác minh email",
     "khôi phục tài khoản",
-    "đặt lại mật khẩu"
+    "đặt lại mật khẩu",
+    "gửi lại email xác minh",
+    "chưa nhận được email",
+    "link đặt lại mật khẩu"
   ],
   "sample_questions": [
     "Làm sao để xác minh tài khoản?",
     "Tôi quên mật khẩu thì làm gì?",
-    "Vì sao tôi chưa dùng được chức năng mua hàng?"
+    "Vì sao tôi chưa dùng được chức năng mua hàng?",
+    "Chưa nhận được email xác minh thì phải làm sao?",
+    "Làm sao để gửi lại email xác minh?",
+    "Chưa xác minh email thì dùng được những chức năng nào?",
+    "Liên kết đặt lại mật khẩu được gửi về đâu?"
   ],
   "sections": [
     {

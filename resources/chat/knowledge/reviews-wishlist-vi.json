@@ -1,0 +1,31 @@
+{
+  "locale": "vi",
+  "version": 1,
+  "status": "published",
+  "updated_at": "2026-12-06",
+  "owner": "Farta Market",
+  "source_id": "reviews-wishlist-vi",
+  "title": "Đánh giá sản phẩm và danh sách yêu thích",
+  "topic": "ordering",
+  "aliases": [
+    "đánh giá sản phẩm",
+    "viết nhận xét",
+    "danh sách yêu thích",
+    "wishlist"
+  ],
+  "sample_questions": [
+    "Khi nào tôi được đánh giá sản phẩm?",
+    "Tôi có thể đánh giá một sản phẩm nhiều lần không?",
+    "Làm sao lưu sản phẩm vào danh sách yêu thích?"
+  ],
+  "sections": [
+    {
+      "heading": "Điều kiện đánh giá sản phẩm",
+      "content": "Khách hàng chỉ có thể đánh giá sản phẩm mà mình đã mua và đơn hàng đó đã được giao. Mỗi khách hàng đánh giá một sản phẩm một lần và cần đã xác minh email. Đánh giá gồm số sao từ 1 đến 5 và nhận xét có độ dài từ 3 đến 2000 ký tự."
+    },
+    {
+      "heading": "Danh sách yêu thích",
+      "content": "Khách hàng đã đăng nhập có thể thêm sản phẩm vào danh sách yêu thích và xóa sản phẩm khỏi danh sách bất cứ lúc nào."
+    }
+  ]
+}

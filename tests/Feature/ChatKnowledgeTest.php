@@ -811,3 +811,17 @@ it('refuses instead of failing when a suitability question names no product', fu
         ->assertOk()
         ->assertJsonPath('answer_status', 'refused_unverified');
 });
+
+it('answers account verification questions from the section that matches them', function (string $question, string $section) {
+    config()->set('services.ai_chat.semantic_router_enabled', false);
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    Http::preventStrayRequests();
+
+    $this->postJson('/api/chat', ['message' => $question])
+        ->assertOk()
+        ->assertJsonPath('citations.0.source_id', 'account-guide-vi')
+        ->assertJsonPath('citations.0.section', $section);
+})->with([
+    ['Chưa nhận được email xác minh tài khoản thì làm sao?', 'Gửi lại email xác minh'],
+    ['Chưa xác minh email thì dùng được mã giảm giá và viết đánh giá không?', 'Các chức năng yêu cầu xác minh'],
+]);

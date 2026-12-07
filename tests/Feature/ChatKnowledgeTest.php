@@ -479,11 +479,11 @@ it('fails closed after one repair when evidence quotes are fabricated', function
     config()->set('services.ai_chat.base_url', 'https://groq.test');
     Http::fakeSequence('https://groq.test/chat/completions')
         ->push(['choices' => [['message' => ['content' => json_encode([
-            'answer' => 'Sai',
+            'answers_question' => 'yes', 'answer' => 'Sai',
             'claims' => [['claim' => 'Sai', 'citation_index' => 0, 'evidence' => 'Bằng chứng bịa']],
         ])]]]])
         ->push(['choices' => [['message' => ['content' => json_encode([
-            'answer' => 'Vẫn sai',
+            'answers_question' => 'yes', 'answer' => 'Vẫn sai',
             'claims' => [['claim' => 'Sai', 'citation_index' => 0, 'evidence' => 'Không tồn tại']],
         ])]]]]);
 
@@ -538,7 +538,7 @@ it('retries once after a short Groq rate limit and uses the generated answer', f
     $content = 'Khách hàng đã xác minh có thể tạo yêu cầu thanh toán SePay.';
     Http::fakeSequence('https://groq.test/chat/completions')
         ->push(['error' => ['message' => 'Rate limit reached']], 429, ['retry-after' => '2'])
-        ->push(groqReply(['answer' => 'Bạn có thể thanh toán bằng SePay.', 'claims' => [['claim' => 'Có SePay', 'citation_index' => 0, 'evidence' => $content]]]))
+        ->push(groqReply(['answers_question' => 'yes', 'answer' => 'Bạn có thể thanh toán bằng SePay.', 'claims' => [['claim' => 'Có SePay', 'citation_index' => 0, 'evidence' => $content]]]))
         ->push(groqReply(['supported' => true, 'invalid_claim_indexes' => []]));
 
     $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval($content), false);
@@ -593,7 +593,7 @@ it('skips the semantic verifier for plain answers in risky mode', function () {
     config()->set('services.ai_chat.semantic_verification', 'risky');
     $plain = 'Khách hàng quét mã QR để thanh toán SePay.';
     Http::fakeSequence('https://groq.test/chat/completions')
-        ->push(groqReply(['answer' => 'Quét mã QR để thanh toán.', 'claims' => [['claim' => 'Quét QR', 'citation_index' => 0, 'evidence' => $plain]]]));
+        ->push(groqReply(['answers_question' => 'yes', 'answer' => 'Quét mã QR để thanh toán.', 'claims' => [['claim' => 'Quét QR', 'citation_index' => 0, 'evidence' => $plain]]]));
 
     $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval($plain), false);
 
@@ -606,7 +606,7 @@ it('still runs the semantic verifier in risky mode when the answer carries a num
     config()->set('services.ai_chat.semantic_verification', 'risky');
     $priced = 'Đơn hàng được giữ trong 30 phút để thanh toán.';
     Http::fakeSequence('https://groq.test/chat/completions')
-        ->push(groqReply(['answer' => 'Đơn được giữ 30 phút.', 'claims' => [['claim' => '30 phút', 'citation_index' => 0, 'evidence' => $priced]]]))
+        ->push(groqReply(['answers_question' => 'yes', 'answer' => 'Đơn được giữ 30 phút.', 'claims' => [['claim' => '30 phút', 'citation_index' => 0, 'evidence' => $priced]]]))
         ->push(groqReply(['supported' => true, 'invalid_claim_indexes' => []]));
 
     $result = app(ChatKnowledgeAnswerService::class)->answer('Giữ đơn bao lâu?', groqRetrieval($priced), false);
@@ -619,7 +619,7 @@ it('verifies every answer semantically by default', function () {
     groqConfigured();
     $plain = 'Khách hàng quét mã QR để thanh toán SePay.';
     Http::fakeSequence('https://groq.test/chat/completions')
-        ->push(groqReply(['answer' => 'Quét mã QR để thanh toán.', 'claims' => [['claim' => 'Quét QR', 'citation_index' => 0, 'evidence' => $plain]]]))
+        ->push(groqReply(['answers_question' => 'yes', 'answer' => 'Quét mã QR để thanh toán.', 'claims' => [['claim' => 'Quét QR', 'citation_index' => 0, 'evidence' => $plain]]]))
         ->push(groqReply(['supported' => true, 'invalid_claim_indexes' => []]));
 
     app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval($plain), false);
@@ -681,7 +681,7 @@ it('accepts an evidence quote that differs from the source only in whitespace or
     $source = "Nếu chưa nhận được email,\n- kiểm tra thư mục spam;\n- bấm gửi lại.";
     Http::fakeSequence('https://groq.test/chat/completions')
         ->push(groqReply([
-            'answer' => 'Hãy kiểm tra thư mục spam rồi bấm gửi lại.',
+            'answers_question' => 'yes', 'answer' => 'Hãy kiểm tra thư mục spam rồi bấm gửi lại.',
             // Model flattened the list into one line and returned decomposed (NFD) diacritics.
             'claims' => [['claim' => 'kiểm tra spam', 'citation_index' => 0, 'evidence' => \Normalizer::normalize('kiểm tra thư mục spam; - bấm gửi lại', \Normalizer::FORM_D)]],
         ]));
@@ -694,8 +694,8 @@ it('accepts an evidence quote that differs from the source only in whitespace or
 it('still refuses a quote whose words differ from the source', function () {
     groqConfigured();
     Http::fakeSequence('https://groq.test/chat/completions')
-        ->push(groqReply(['answer' => 'x', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'có thể tạo yêu cầu hoàn tiền SePay']]]))
-        ->push(groqReply(['answer' => 'x', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'có thể tạo yêu cầu hoàn tiền SePay']]]));
+        ->push(groqReply(['answers_question' => 'yes', 'answer' => 'x', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'có thể tạo yêu cầu hoàn tiền SePay']]]))
+        ->push(groqReply(['answers_question' => 'yes', 'answer' => 'x', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'có thể tạo yêu cầu hoàn tiền SePay']]]));
 
     $result = app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
 
@@ -705,7 +705,7 @@ it('still refuses a quote whose words differ from the source', function () {
 it('logs the reason a generated answer was rejected without logging its text', function () {
     groqConfigured();
     Log::spy();
-    $bad = groqReply(['answer' => 'Văn bản bí mật', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'bịa hoàn toàn']]]);
+    $bad = groqReply(['answers_question' => 'yes', 'answer' => 'Văn bản bí mật', 'claims' => [['claim' => 'x', 'citation_index' => 0, 'evidence' => 'bịa hoàn toàn']]]);
     Http::fakeSequence('https://groq.test/chat/completions')->push($bad)->push($bad);
 
     app(ChatKnowledgeAnswerService::class)->answer('SePay hoạt động thế nào?', groqRetrieval(), false);
@@ -847,4 +847,96 @@ it('does not read "đánh giá" (review) or "giảm giá" (discount) as a price 
         ->assertJsonPath('source', 'knowledge')
         ->assertJsonPath('answer_status', 'verified')
         ->assertJsonPath('citations.0.source_id', 'account-guide-vi');
+});
+
+// Output check: what the customer is shown must come from the sources and answer the question.
+const COOK_SOURCE = 'Thực phẩm, nhất là thịt, nên được nấu chín kỹ, đun sôi lại các món canh hầm trước khi ăn.';
+
+function faqRetrieval(string $content, string $section = 'Nấu chín kỹ nghĩa là gì?', string $sourceId = 'faq-food-safety-vi'): array
+{
+    return [
+        'chunks' => [[
+            'source_id' => $sourceId, 'title' => 'Câu hỏi thường gặp', 'section' => $section,
+            'topic' => 'faq', 'authority' => 'approved_knowledge', 'evidence_eligible' => true,
+            'owner' => 'Farta Market', 'status' => 'published', 'content' => $content,
+        ]],
+        'queries' => ['nau chin'], 'mode' => 'sparse', 'vector_fallback' => false,
+        'required_evidence_domain' => app(\App\Services\Chat\ChatEvidencePolicy::class)->domain('faq'),
+    ];
+}
+
+function candidate(string $answer, string $evidence, string $answers = 'yes'): array
+{
+    return ['answers_question' => $answers, 'answer' => $answer, 'claims' => [['claim' => $evidence, 'citation_index' => 0, 'evidence' => $evidence]]];
+}
+
+function verifierOk(): array
+{
+    return ['supported' => true, 'invalid_claim_indexes' => []];
+}
+
+it('refuses when the model says the sources do not answer the question', function (string $answers) {
+    groqConfigured();
+    Http::fake(fn ($request) => Http::response(groqReply(
+        str_contains($request->body(), 'knowledge_verification') ? verifierOk() : candidate(COOK_SOURCE, COOK_SOURCE, $answers)
+    )));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('Nấu cơm bằng nồi gì cho ngon', faqRetrieval(COOK_SOURCE), false);
+
+    expect($result['answer_status'])->toBe('refused_unverified')->and($result['citations'])->toBe([]);
+    Http::assertSentCount(1);
+})->with(['no', 'partial']);
+
+it('blocks invented text even when the model and the verifier both approve it', function (string $invented) {
+    groqConfigured();
+    Http::fake(fn ($request) => Http::response(groqReply(
+        str_contains($request->body(), 'knowledge_verification') ? verifierOk() : candidate($invented, COOK_SOURCE)
+    )));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('Nấu cơm bằng nồi gì cho ngon', faqRetrieval(COOK_SOURCE), false);
+
+    expect($result['answer_status'])->toBe('refused_unverified')->and($result['reply'])->not->toContain($invented);
+})->with([
+    'all invented' => 'Bạn có thể dùng nồi áp suất hoặc nồi lò vi sóng để nấu cơm nhanh và ngon.',
+    'one invented sentence' => 'Thịt nên được nấu chín kỹ trước khi ăn. Bạn có thể làm bánh mì với nhân pate, dưa leo và tương ớt.',
+]);
+
+it('keeps a faithful paraphrase with a short courtesy sentence', function () {
+    groqConfigured();
+    $answer = 'Mình hiểu bạn nhé. Thịt nên được nấu chín kỹ, các món canh hầm đun sôi lại trước khi ăn.';
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(groqReply(candidate($answer, COOK_SOURCE)))->push(groqReply(verifierOk()));
+
+    $result = app(ChatKnowledgeAnswerService::class)->answer('Nấu chín kỹ là sao', faqRetrieval(COOK_SOURCE), false);
+
+    expect($result['answer_status'])->toBe('verified')->and($result['reply'])->toBe($answer);
+});
+
+it('verifies faq answers even in risky mode and tells the verifier to check the shown text', function () {
+    groqConfigured();
+    config()->set('services.ai_chat.semantic_verification', 'risky');
+    Http::fakeSequence('https://groq.test/chat/completions')
+        ->push(groqReply(candidate('Thịt nên được nấu chín kỹ.', COOK_SOURCE)))->push(groqReply(verifierOk()));
+
+    app(ChatKnowledgeAnswerService::class)->answer('Nấu chín kỹ là sao', faqRetrieval(COOK_SOURCE), false);
+
+    Http::assertSentCount(2);
+    Http::assertSent(fn ($request) => str_contains($request->body(), 'answer.answer'));
+});
+
+it('does not dump an unrelated faq section when the provider is rate limited', function () {
+    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+    groqConfigured();
+    Http::fake(['https://groq.test/chat/completions' => Http::response(['error' => ['message' => 'limit']], 429)]);
+    $coupon = faqRetrieval('Bạn nhập mã giảm giá ở bước thanh toán.', 'Làm sao dùng mã giảm giá?', 'faq-promotions-vi');
+    $service = app(ChatKnowledgeAnswerService::class);
+
+    expect($service->answer('Làm sao để giảm cân', $coupon, false)['answer_status'])->toBe('refused_unverified')
+        ->and($service->answer('Làm sao dùng mã giảm giá', $coupon, false)['answer_status'])->toBe('verified');
+});
+
+it('keeps the next step pointer the prompt asks the model to add', function () {
+    $answer = 'Thịt nên được nấu chín kỹ trước khi ăn. Bạn liên hệ shop hoặc xem trang sản phẩm để biết thêm thông tin nhé.';
+
+    expect(app(\App\Services\Chat\ChatAnswerGrounding::class)->isGrounded($answer, faqRetrieval(COOK_SOURCE)['chunks']))->toBeTrue();
 });

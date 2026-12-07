@@ -380,10 +380,11 @@ test('SePay webhook rejects a wrong account or amount', function () {
         ->json('data.id');
     $order = Order::findOrFail($orderId);
 
+    // Another account is refused; a stored rejection is accepted and queued for review.
     foreach ([
-        ['accountNumber' => '9999999999'],
-        ['transferAmount' => 1, 'id' => 123457],
-    ] as $overrides) {
+        [['accountNumber' => '9999999999'], 422],
+        [['transferAmount' => 1, 'id' => 123457], 200],
+    ] as [$overrides, $status]) {
         $rawBody = json_encode(sepayWebhookPayload($order, $overrides));
         $this->call(
             'POST',
@@ -393,7 +394,7 @@ test('SePay webhook rejects a wrong account or amount', function () {
             [],
             sepayWebhookServer($rawBody),
             $rawBody
-        )->assertUnprocessable();
+        )->assertStatus($status);
     }
 
     expect($order->fresh()->payment_status)->toBe(Order::PAYMENT_STATUS_PENDING);
@@ -423,7 +424,7 @@ test('a paid webhook cannot revive a customer-cancelled SePay order', function (
         [],
         sepayWebhookServer($rawBody),
         $rawBody
-    )->assertConflict();
+    )->assertOk();
 
     expect($order->fresh()->payment_status)->toBe(Order::PAYMENT_STATUS_FAILED);
     expect($product->fresh()->inventory)->toBe(10);

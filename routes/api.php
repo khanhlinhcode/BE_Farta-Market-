@@ -4,6 +4,7 @@ use App\Http\Controllers\AddressController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminMediaController;
 use App\Http\Controllers\AdminMfaController;
+use App\Http\Controllers\AdminPaymentTransactionController;
 use App\Http\Controllers\AdminSiteSettingController;
 use App\Http\Controllers\AdminSystemController;
 use App\Http\Controllers\AdminUserController;
@@ -145,6 +146,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard/summary', [AdminDashboardController::class, 'summary'])->middleware('admin.capability:dashboard.read');
         Route::get('/dashboard/revenue-chart', [AdminDashboardController::class, 'revenueChart'])->middleware('admin.capability:dashboard.read');
         Route::get('/dashboard/top-products', [AdminDashboardController::class, 'topProducts'])->middleware('admin.capability:dashboard.read');
+        Route::get('/payment-transactions', [AdminPaymentTransactionController::class, 'index'])->middleware('admin.capability:payments.review');
+        Route::post('/payment-transactions/{paymentTransaction}/resolve', [AdminPaymentTransactionController::class, 'resolve'])->middleware('admin.capability:payments.review');
         Route::get('/media', [AdminMediaController::class, 'index'])->middleware('admin.capability:media.upload');
         Route::get('/system/queue-health', [AdminSystemController::class, 'queueHealth'])
             ->middleware('admin.capability:system-health.read');

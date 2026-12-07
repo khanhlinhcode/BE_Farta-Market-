@@ -94,6 +94,10 @@ return [
         'payment_ttl_minutes' => (int) env('SEPAY_PAYMENT_TTL_MINUTES', 30),
         'webhook_tolerance_seconds' => (int) env('SEPAY_WEBHOOK_TOLERANCE_SECONDS', 300),
         'qr_base_url' => env('SEPAY_QR_BASE_URL', 'https://vietqr.app/img'),
+        // Full-access token: server side only.
+        'api_token' => env('SEPAY_API_TOKEN'),
+        'api_base_url' => env('SEPAY_API_BASE_URL', 'https://userapi.sepay.vn/v2'),
+        'reconcile_apply' => (bool) env('SEPAY_RECONCILE_APPLY', false),
     ],
 
     'frontend' => [

@@ -12,6 +12,8 @@ Schedule::command('idempotency:prune')->daily();
 Schedule::command('sanctum:prune-expired')->daily();
 Schedule::command('sitemap:generate')->daily();
 Schedule::command('payments:expire-pending')->everyTenMinutes();
+Schedule::command('payments:reconcile')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('payments:reconcile --from="-72 hours"')->daily()->withoutOverlapping();
 Schedule::command('queue:check-stuck')->everyFiveMinutes();
 Schedule::command('analytics:prune')->daily();
 Schedule::command('orders:expire-guests')->everyTenMinutes();

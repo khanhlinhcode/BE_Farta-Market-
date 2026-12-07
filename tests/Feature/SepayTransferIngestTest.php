@@ -3,7 +3,9 @@
 use App\Models\Order;
 use App\Models\PaymentTransaction;
 use App\Services\SepayTransferIngest;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
@@ -91,4 +93,30 @@ test('a transfer after cancellation is order_not_payable', function () {
 
     expect($record->outcome)->toBe('order_not_payable')
         ->and($order->fresh()->status)->toBe(Order::STATUS_CANCELLED);
+});
+
+test('a poller overtaken by the webhook does not reopen money already applied', function () {
+    $order = pendingSepayOrder();
+    $overtaken = false;
+    // Deliver the webhook after the poller has stored its row and before it applies it.
+    Event::listen(TransactionBeginning::class, function () use ($order, &$overtaken) {
+        if (! $overtaken) {
+            $overtaken = true;
+            ingestSepay(sepayTransfer($order, ['provider_transaction_id' => '123456']));
+        }
+    });
+
+    ingestSepay(sepayTransfer($order, ['sepay_uuid' => POLLED_UUID]));
+
+    expect($overtaken)->toBeTrue()
+        ->and(PaymentTransaction::sole())->outcome->toBe('matched')->needs_review->toBeFalse();
+});
+
+test('the same memo from the other channel under another reference is flagged, not judged again', function () {
+    $order = pendingSepayOrder();
+    ingestSepay(sepayTransfer($order, ['provider_transaction_id' => '1', 'amount' => 5, 'reference_code' => null]));
+
+    $polled = ingestSepay(sepayTransfer($order, ['sepay_uuid' => POLLED_UUID, 'amount' => 5, 'reference_code' => 'FT9']));
+
+    expect($polled->outcome)->toBe('needs_review');
 });

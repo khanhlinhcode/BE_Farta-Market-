@@ -5,6 +5,7 @@ use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Services\OrderStatusService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
@@ -84,4 +85,19 @@ test('staff cannot list or resolve', function () {
 
     $this->getJson('/api/admin/payment-transactions')->assertForbidden();
     resolveTransfer($record, ['resolution' => 'handled', 'note' => 'x'])->assertForbidden();
+});
+
+test('the migration queues transfers left unfinished before the queue existed', function () {
+    $migration = require database_path('migrations/2026_12_08_000002_add_review_columns_to_payment_transactions.php');
+    $migration->down();
+    foreach (['matched', 'received', 'amount_mismatch'] as $outcome) {
+        DB::table('payment_transactions')->insert([
+            'provider_transaction_id' => $outcome, 'account_number' => '1', 'amount' => 1, 'outcome' => $outcome,
+        ]);
+    }
+
+    $migration->up();
+
+    expect(PaymentTransaction::where('needs_review', true)->orderBy('outcome')->pluck('outcome')->all())
+        ->toBe(['amount_mismatch', 'received']);
 });

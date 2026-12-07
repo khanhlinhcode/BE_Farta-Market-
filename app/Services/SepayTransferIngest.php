@@ -6,6 +6,7 @@ use App\Jobs\SendOrderConfirmationEmail;
 use App\Models\Order;
 use App\Models\PaymentTransaction;
 use App\Support\Vnd;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -29,21 +30,41 @@ final class SepayTransferIngest
             $transfer['account_number'], $transfer['amount'], $transfer['reference_code'],
         ])), 15)->block(5, fn (): PaymentTransaction => $this->findOrInsert($transfer));
 
+        $id = $record->id;
+        // The webhook and the poller can hold the same row: judge and write it on a fresh, locked copy.
+        [$record, $paidOrderId] = DB::transaction(
+            fn (): array => $this->settle(PaymentTransaction::query()->lockForUpdate()->findOrFail($id), $transfer),
+            3,
+        );
+
+        if ($paidOrderId !== null) {
+            SendOrderConfirmationEmail::dispatch($paidOrderId)->onQueue('emails');
+        }
+
+        return $record;
+    }
+
+    /**
+     * @param  array<string, mixed>  $transfer
+     * @return array{0: PaymentTransaction, 1: ?int} the row, and the order this delivery just paid
+     */
+    private function settle(PaymentTransaction $record, array $transfer): array
+    {
         // Two rows could be this transfer, or a person already closed it: no delivery of it may move an order.
         if ($record->resolved_at || $record->outcome === PaymentTransaction::OUTCOME_NEEDS_REVIEW) {
             $record->attemptOutcome = $record->outcome;
 
-            return $record;
+            return [$record, null];
         }
 
         $configuredAccount = trim((string) config('services.sepay.account_number'));
         if ($configuredAccount === '' || ! hash_equals($configuredAccount, $transfer['account_number'])) {
-            return $this->reject($record, 'wrong_account', null);
+            return [$this->reject($record, 'wrong_account', null), null];
         }
 
         [$order, $changed, $rejection] = $this->apply($record, $transfer);
         if ($rejection !== null) {
-            return $this->reject($record, $rejection, $order?->id);
+            return [$this->reject($record, $rejection, $order?->id), null];
         }
 
         // A replay of a matched transfer must not close a review opened by cancelling its order.
@@ -52,11 +73,7 @@ final class SepayTransferIngest
         }
         $record->attemptOutcome = PaymentTransaction::OUTCOME_MATCHED;
 
-        if ($changed) {
-            SendOrderConfirmationEmail::dispatch($order->id)->onQueue('emails');
-        }
-
-        return $record;
+        return [$record, $changed ? $order->id : null];
     }
 
     /** @param array<string, mixed> $transfer */
@@ -91,9 +108,13 @@ final class SepayTransferIngest
             return $twin;
         }
 
+        // Same memo from the other channel under another reference: possibly this money, so a person decides.
+        $suspect = $twins->isNotEmpty() || ($transfer['content'] !== null && $this
+            ->otherChannel($transfer, array_keys($ids))->where('content', $transfer['content'])->exists());
+
         return PaymentTransaction::create($ids + $values + [
-            'outcome' => $twins->isEmpty() ? 'received' : PaymentTransaction::OUTCOME_NEEDS_REVIEW,
-            'needs_review' => $twins->isNotEmpty(),
+            'outcome' => $suspect ? PaymentTransaction::OUTCOME_NEEDS_REVIEW : 'received',
+            'needs_review' => $suspect,
         ]);
     }
 
@@ -116,15 +137,24 @@ final class SepayTransferIngest
         if ($transfer['reference_code'] === null) {
             return collect();
         }
+
+        return $this->otherChannel($transfer, $missing)
+            ->where('reference_code', $transfer['reference_code'])
+            ->get()
+            ->toBase();
+    }
+
+    /** @param array<string, mixed> $transfer @param array<int, string> $missing */
+    private function otherChannel(array $transfer, array $missing): Builder
+    {
         $query = PaymentTransaction::query()
             ->where('account_number', $transfer['account_number'])
-            ->where('amount', $transfer['amount'])
-            ->where('reference_code', $transfer['reference_code']);
+            ->where('amount', $transfer['amount']);
         foreach ($missing as $column) {
             $query->whereNull($column);
         }
 
-        return $query->get()->toBase();
+        return $query;
     }
 
     /** @param array<string, mixed> $transfer @return array{0: ?Order, 1: bool, 2: ?string} */
@@ -140,42 +170,40 @@ final class SepayTransferIngest
 
         $transactionIds = array_values(array_filter([$record->provider_transaction_id, $record->sepay_uuid]));
 
-        return DB::transaction(function () use ($references, $transactionIds, $transfer): array {
-            $orders = Order::query()->whereIn('payment_reference', $references)->lockForUpdate()->get();
-            $order = $orders->first();
+        $orders = Order::query()->whereIn('payment_reference', $references)->lockForUpdate()->get();
+        $order = $orders->first();
 
-            if ($orders->count() !== 1 || $order->payment_method !== Order::PAYMENT_METHOD_SEPAY) {
-                return [null, false, 'order_not_found'];
-            }
+        if ($orders->count() !== 1 || $order->payment_method !== Order::PAYMENT_METHOD_SEPAY) {
+            return [null, false, 'order_not_found'];
+        }
 
-            if ($order->payment_status === Order::PAYMENT_STATUS_PAID
-                && in_array($order->payment_transaction_id, $transactionIds, true)) {
-                return [$order, false, null];
-            }
+        if ($order->payment_status === Order::PAYMENT_STATUS_PAID
+            && in_array($order->payment_transaction_id, $transactionIds, true)) {
+            return [$order, false, null];
+        }
 
-            if (Order::query()->whereIn('payment_transaction_id', $transactionIds)->where('id', '!=', $order->id)->exists()) {
-                return [$order, false, 'transaction_reused'];
-            }
+        if (Order::query()->whereIn('payment_transaction_id', $transactionIds)->where('id', '!=', $order->id)->exists()) {
+            return [$order, false, 'transaction_reused'];
+        }
 
-            // Expiry is judged by when the bank saw the money, not by when we heard about it.
-            if ($order->payment_status !== Order::PAYMENT_STATUS_PENDING
-                || $order->status !== Order::STATUS_PENDING
-                || optional($order->payment_expires_at)->lessThan($transfer['bank_at'] ?? now())) {
-                return [$order, false, 'order_not_payable'];
-            }
+        // Expiry is judged by when the bank saw the money, not by when we heard about it.
+        if ($order->payment_status !== Order::PAYMENT_STATUS_PENDING
+            || $order->status !== Order::STATUS_PENDING
+            || optional($order->payment_expires_at)->lessThan($transfer['bank_at'] ?? now())) {
+            return [$order, false, 'order_not_payable'];
+        }
 
-            if ($transfer['amount'] !== Vnd::fromDecimal($order->grand_total)) {
-                return [$order, false, 'amount_mismatch'];
-            }
+        if ($transfer['amount'] !== Vnd::fromDecimal($order->grand_total)) {
+            return [$order, false, 'amount_mismatch'];
+        }
 
-            $order->forceFill([
-                'payment_status' => Order::PAYMENT_STATUS_PAID,
-                'payment_transaction_id' => $transactionIds[0],
-            ])->save();
-            $this->orderStatus->transition($order, Order::STATUS_CONFIRMED, 'SePay payment confirmed.');
+        $order->forceFill([
+            'payment_status' => Order::PAYMENT_STATUS_PAID,
+            'payment_transaction_id' => $transactionIds[0],
+        ])->save();
+        $this->orderStatus->transition($order, Order::STATUS_CONFIRMED, 'SePay payment confirmed.');
 
-            return [$order->refresh(), true, null];
-        }, 3);
+        return [$order->refresh(), true, null];
     }
 
     private function reject(PaymentTransaction $record, string $outcome, ?int $orderId): PaymentTransaction

@@ -19,8 +19,8 @@ return new class extends Migration
             $table->timestamp('resolved_at')->nullable();
         });
 
-        // Transfers rejected before the queue existed still need a person.
-        DB::table('payment_transactions')->whereNotIn('outcome', ['matched', 'received'])->update(['needs_review' => true]);
+        // Transfers rejected, or left half processed, before the queue existed still need a person.
+        DB::table('payment_transactions')->where('outcome', '!=', 'matched')->update(['needs_review' => true]);
     }
 
     public function down(): void

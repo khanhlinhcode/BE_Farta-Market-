@@ -131,6 +131,8 @@ final class ChatEntityExtractor
         foreach ($productAliases as $alias) {
             $text = preg_replace('/\b'.preg_quote($this->normalize((string) $alias), '/').'\b/', ' ', (string) $text);
         }
+        // "2kg" and "3qua" are a number glued to its unit, which is how people type quickly.
+        $text = preg_replace('/(\d)(?=(?:kg|g|ky|qua|cai|hop|chai|trai|lit|goi|bich)\b)/', '$1 ', (string) $text);
         if (preg_match('/\d\p{L}|\p{L}\d/u', (string) $text)
             || preg_match('/\b(am|minus|negative)\b/', $this->normalize((string) $text))) {
             return ['status' => 'invalid', 'value' => null];

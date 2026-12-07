@@ -29,8 +29,8 @@ final class SepayTransferIngest
             $transfer['account_number'], $transfer['amount'], $transfer['reference_code'],
         ])), 15)->block(5, fn (): PaymentTransaction => $this->findOrInsert($transfer));
 
-        // Two rows could be this transfer, so no delivery of it may move an order.
-        if ($record->outcome === PaymentTransaction::OUTCOME_NEEDS_REVIEW) {
+        // Two rows could be this transfer, or a person already closed it: no delivery of it may move an order.
+        if ($record->resolved_at || $record->outcome === PaymentTransaction::OUTCOME_NEEDS_REVIEW) {
             $record->attemptOutcome = $record->outcome;
 
             return $record;
@@ -46,7 +46,10 @@ final class SepayTransferIngest
             return $this->reject($record, $rejection, $order?->id);
         }
 
-        $record->update(['order_id' => $order->id, 'outcome' => PaymentTransaction::OUTCOME_MATCHED]);
+        // A replay of a matched transfer must not close a review opened by cancelling its order.
+        if ($record->outcome !== PaymentTransaction::OUTCOME_MATCHED) {
+            $record->update(['order_id' => $order->id, 'outcome' => PaymentTransaction::OUTCOME_MATCHED, 'needs_review' => false]);
+        }
         $record->attemptOutcome = PaymentTransaction::OUTCOME_MATCHED;
 
         if ($changed) {
@@ -90,6 +93,7 @@ final class SepayTransferIngest
 
         return PaymentTransaction::create($ids + $values + [
             'outcome' => $twins->isEmpty() ? 'received' : PaymentTransaction::OUTCOME_NEEDS_REVIEW,
+            'needs_review' => $twins->isNotEmpty(),
         ]);
     }
 
@@ -178,7 +182,7 @@ final class SepayTransferIngest
     {
         // A bad replay must not hide that this money was already applied to an order.
         if ($record->outcome !== PaymentTransaction::OUTCOME_MATCHED) {
-            $record->update(['order_id' => $orderId, 'outcome' => $outcome]);
+            $record->update(['order_id' => $orderId, 'outcome' => $outcome, 'needs_review' => true]);
         }
 
         Log::warning('SePay transfer rejected.', [

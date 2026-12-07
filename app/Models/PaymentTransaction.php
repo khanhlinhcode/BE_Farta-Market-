@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /** One row per bank transfer SePay reported, matched or not. */
@@ -28,9 +29,24 @@ class PaymentTransaction extends Model
         'reference_code',
         'bank_at',
         'outcome',
+        'needs_review',
+        'resolution',
+        'resolution_note',
+        'refund_amount',
+        'refund_reference',
+        'resolved_by',
+        'resolved_at',
     ];
 
-    protected $casts = ['order_id' => 'integer', 'amount' => 'integer', 'bank_at' => 'datetime'];
+    protected $casts = [
+        'order_id' => 'integer', 'amount' => 'integer', 'bank_at' => 'datetime',
+        'needs_review' => 'boolean', 'refund_amount' => 'integer', 'resolved_by' => 'integer', 'resolved_at' => 'datetime',
+    ];
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
 
     /** Returns the time in the app timezone, or null when SePay sent something unreadable. */
     public static function bankTime(mixed $value): ?Carbon

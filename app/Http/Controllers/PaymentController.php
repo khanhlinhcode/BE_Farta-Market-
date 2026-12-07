@@ -277,15 +277,8 @@ class PaymentController extends Controller
             'bank_at' => PaymentTransaction::bankTime($request->input('transactionDate')),
         ]);
 
-        [$status, $message] = match ($record->attemptOutcome) {
-            'wrong_account' => [422, 'Tài khoản nhận tiền không hợp lệ.'],
-            'order_not_found' => [404, 'Không tìm thấy đơn thanh toán SePay.'],
-            'transaction_reused' => [409, 'Giao dịch SePay đã được sử dụng.'],
-            'order_not_payable' => [409, 'Đơn hàng không còn chờ thanh toán.'],
-            'amount_mismatch' => [422, 'Số tiền thanh toán không khớp.'],
-            default => [200, null],
-        };
-        abort_if($status !== 200, $status, (string) $message);
+        // A stored rejection is in the review queue, so SePay must not retry it. Another account is not ours to accept.
+        abort_if($record->attemptOutcome === 'wrong_account', 422, 'Tài khoản nhận tiền không hợp lệ.');
 
         return response()->json(['success' => true]);
     }

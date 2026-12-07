@@ -54,10 +54,10 @@ test('a rejected transfer is recorded and logged with its reason', function (arr
         ->and($order->fresh()->payment_status)->toBe(Order::PAYMENT_STATUS_PENDING);
     Log::shouldHaveReceived('warning')->once();
 })->with([
-    'underpaid' => [['transferAmount' => 100000], 422, 'amount_mismatch', true],
-    'overpaid' => [['transferAmount' => 120000], 422, 'amount_mismatch', true],
-    'wrong memo' => [['code' => null, 'content' => 'chuyen tien'], 404, 'order_not_found', false],
-    'empty memo' => [['code' => null, 'content' => ''], 404, 'order_not_found', false],
+    'underpaid' => [['transferAmount' => 100000], 200, 'amount_mismatch', true],
+    'overpaid' => [['transferAmount' => 120000], 200, 'amount_mismatch', true],
+    'wrong memo' => [['code' => null, 'content' => 'chuyen tien'], 200, 'order_not_found', false],
+    'empty memo' => [['code' => null, 'content' => ''], 200, 'order_not_found', false],
     'wrong account' => [['accountNumber' => '999'], 422, 'wrong_account', false],
 ]);
 
@@ -65,7 +65,7 @@ test('a transfer arriving after expiry is recorded', function () {
     $order = pendingSepayOrder();
     $this->travel(31)->minutes();
 
-    postSepayWebhook(sepayWebhookPayload($order))->assertStatus(409);
+    postSepayWebhook(sepayWebhookPayload($order))->assertOk();
 
     expect(PaymentTransaction::sole())->outcome->toBe('order_not_payable')->order_id->toBe($order->id);
 });
@@ -74,7 +74,7 @@ test('a second transfer for a paid order is recorded separately', function () {
     $order = pendingSepayOrder();
     postSepayWebhook(sepayWebhookPayload($order))->assertOk();
 
-    postSepayWebhook(sepayWebhookPayload($order, ['id' => 999]))->assertStatus(409);
+    postSepayWebhook(sepayWebhookPayload($order, ['id' => 999]))->assertOk();
 
     expect(PaymentTransaction::orderBy('id')->pluck('outcome', 'provider_transaction_id')->all())
         ->toBe([123456 => 'matched', 999 => 'order_not_payable']);
@@ -84,7 +84,7 @@ test('retries update one row and never downgrade a matched transfer', function (
     $order = pendingSepayOrder();
     postSepayWebhook(sepayWebhookPayload($order))->assertOk();
     postSepayWebhook(sepayWebhookPayload($order))->assertOk();
-    postSepayWebhook(sepayWebhookPayload($order, ['code' => null, 'content' => 'x']))->assertStatus(404);
+    postSepayWebhook(sepayWebhookPayload($order, ['code' => null, 'content' => 'x']))->assertOk();
 
     expect(PaymentTransaction::sole())->outcome->toBe('matched')->order_id->toBe($order->id);
 });

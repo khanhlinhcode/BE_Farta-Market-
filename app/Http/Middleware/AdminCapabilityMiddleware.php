@@ -22,6 +22,7 @@ class AdminCapabilityMiddleware
         'coupons.manage',
         'users.manage',
         'system-health.read',
+        'payments.review',
     ];
 
     public const STAFF = [

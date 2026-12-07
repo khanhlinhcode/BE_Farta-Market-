@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
+use App\Models\PaymentTransaction;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -84,6 +85,13 @@ class OrderStatusService
                 $updates['payment_status'] = Order::PAYMENT_STATUS_FAILED;
             }
             $order->update($updates);
+
+            // The money is still here: someone has to give it back.
+            if ($status === Order::STATUS_CANCELLED && $order->payment_status === Order::PAYMENT_STATUS_PAID) {
+                PaymentTransaction::query()->where('order_id', $order->id)
+                    ->where('outcome', PaymentTransaction::OUTCOME_MATCHED)
+                    ->update(['needs_review' => true, 'resolved_at' => null]);
+            }
 
             if ($status === Order::STATUS_DELIVERED && $order->email) {
                 Mail::to($order->email)->queue(new OrderDeliveredMail($order->fresh(['details'])));

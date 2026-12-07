@@ -13,7 +13,6 @@ final class ChatKnowledgeAnswerService
         private readonly ChatProvider $provider,
         private readonly ChatEvidencePolicy $evidencePolicy,
         private readonly ChatAnswerGrounding $grounding,
-        private readonly ChatScopeGate $scopeGate,
     ) {}
 
     /** @param array{chunks: array<int, array<string, mixed>>, queries: array<int, string>, mode: string, vector_fallback: bool, timings: array<string, int>} $retrieval @return array<string, mixed> */
@@ -44,7 +43,7 @@ final class ChatKnowledgeAnswerService
         }
 
         if (! config('services.ai_chat.knowledge_generation_enabled', false) || ! $this->provider->supportsStructuredOutput()) {
-            return $this->fallback($question, $chunks[0], $english);
+            return $this->extract($chunks[0]);
         }
 
         $generationMs = 0;
@@ -89,7 +88,7 @@ final class ChatKnowledgeAnswerService
 
             // Provider outage, rate limit (e.g. Groq 429) or output cut off by the token limit. No usable model output is involved, so the
             // approved source text is as safe as with generation off: degrade instead of refusing.
-            return $this->fallback($question, $chunks[0], $english, $generationMs, $verificationMs);
+            return $this->extract($chunks[0], $generationMs, $verificationMs);
         } catch (Throwable $exception) {
             $this->logDegraded($exception, 'refused', $generationMs, $verificationMs);
 
@@ -156,21 +155,6 @@ final class ChatKnowledgeAnswerService
         }
 
         return $structure;
-    }
-
-    /**
-     * Source text shown without a model has had no relevance check, so a FAQ section must cover the question.
-     *
-     * @param  array<string, mixed>  $chunk
-     * @return array<string, mixed>
-     */
-    private function fallback(string $question, array $chunk, bool $english, int $generationMs = 0, int $verificationMs = 0): array
-    {
-        if (($chunk['topic'] ?? null) === 'faq' && $this->scopeGate->signals($question)['coverage'] < ChatScopeGate::COVERAGE_MIN) {
-            return $this->withTelemetry($this->refused($english, 'no_evidence'), $generationMs, $verificationMs);
-        }
-
-        return $this->extract($chunk, $generationMs, $verificationMs);
     }
 
     /** @param array<string, mixed> $chunk @return array<string, mixed> */

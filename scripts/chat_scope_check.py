@@ -41,7 +41,9 @@ def main():
             errors += 1
             print("ERROR", c["id"], d["error"])
         else:
-            got = d.get("answer_status") == "verified" or d.get("source") in ("knowledge", "multi-source")
+            status = d.get("answer_status")
+            # A refusal can still carry source=knowledge.
+            got = status != "refused_unverified" and (status == "verified" or d.get("source") in ("knowledge", "multi-source"))
             total[side] = total.get(side, 0) + 1
             answered[side] = answered.get(side, 0) + got
             if got != (side == "in"):

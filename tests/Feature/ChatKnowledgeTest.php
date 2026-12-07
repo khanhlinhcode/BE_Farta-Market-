@@ -924,15 +924,16 @@ it('verifies faq answers even in risky mode and tells the verifier to check the 
     Http::assertSent(fn ($request) => str_contains($request->body(), 'answer.answer'));
 });
 
-it('does not dump an unrelated faq section when the provider is rate limited', function () {
-    app(ChatKnowledgeSyncService::class)->sync(resource_path('chat/knowledge'));
+it('still answers from the approved faq section when the provider is rate limited', function () {
     groqConfigured();
     Http::fake(['https://groq.test/chat/completions' => Http::response(['error' => ['message' => 'limit']], 429)]);
-    $coupon = faqRetrieval('Bạn nhập mã giảm giá ở bước thanh toán.', 'Làm sao dùng mã giảm giá?', 'faq-promotions-vi');
-    $service = app(ChatKnowledgeAnswerService::class);
+    // Worded unlike its section: the retriever and scope gate already judged relevance.
+    $source = 'Thịt ôi thường đổi màu, nhớt và có mùi chua.';
 
-    expect($service->answer('Làm sao để giảm cân', $coupon, false)['answer_status'])->toBe('refused_unverified')
-        ->and($service->answer('Làm sao dùng mã giảm giá', $coupon, false)['answer_status'])->toBe('verified');
+    $result = app(ChatKnowledgeAnswerService::class)
+        ->answer('Nhìn sao biết đồ hư', faqRetrieval($source, 'Dấu hiệu thịt hỏng'), false);
+
+    expect($result['answer_status'])->toBe('verified')->and($result['reply'])->toBe($source);
 });
 
 it('keeps the next step pointer the prompt asks the model to add', function () {

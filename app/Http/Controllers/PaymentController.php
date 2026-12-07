@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\OrderResource;
-use App\Jobs\SendOrderConfirmationEmail;
 use App\Models\CouponUsage;
 use App\Models\IdempotencyKey;
 use App\Models\Order;
@@ -11,12 +10,11 @@ use App\Models\PaymentTransaction;
 use App\Models\SiteSetting;
 use App\Services\AnalyticsSessionService;
 use App\Services\CouponService;
-use App\Services\OrderStatusService;
 use App\Services\ReservationPolicy;
 use App\Services\SepayService;
+use App\Services\SepayTransferIngest;
 use App\Support\AnalyticsIdentifier;
 use App\Support\IdempotencyHasher;
-use App\Support\Vnd;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
@@ -240,7 +238,7 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function webhook(Request $request, SepayService $sepayService)
+    public function webhook(Request $request, SepayService $sepayService, SepayTransferIngest $ingest)
     {
         try {
             $verified = $sepayService->verifyWebhook(
@@ -266,119 +264,30 @@ class PaymentController extends Controller
             'content' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $transactionId = trim((string) $data['id']);
-        // Written before processing so a crash or rollback still leaves a trace.
-        $record = PaymentTransaction::firstOrCreate(['provider_transaction_id' => $transactionId], [
+        $reference = $request->input('referenceCode');
+        $record = $ingest->ingest([
+            'provider_transaction_id' => trim((string) $data['id']),
+            'sepay_uuid' => null,
             'account_number' => trim($data['accountNumber']),
             'amount' => (int) $data['transferAmount'],
             'content' => $data['content'] ?? null,
+            'code' => $data['code'] ?? null,
             // Matching hints only, so a bad value is dropped instead of rejecting the money.
-            'reference_code' => is_string($reference = $request->input('referenceCode'))
-                ? (mb_substr(trim($reference), 0, 100) ?: null)
-                : null,
+            'reference_code' => is_string($reference) ? (mb_substr(trim($reference), 0, 100) ?: null) : null,
             'bank_at' => PaymentTransaction::bankTime($request->input('transactionDate')),
         ]);
 
-        $configuredAccount = trim((string) config('services.sepay.account_number'));
-        $incomingAccount = trim($data['accountNumber']);
-        if ($configuredAccount === '' || ! hash_equals($configuredAccount, $incomingAccount)) {
-            $this->rejectTransfer($record, 'wrong_account', null, 422, 'Tài khoản nhận tiền không hợp lệ.');
-        }
-
-        $references = collect([
-            $data['code'] ?? null,
-            ...preg_split('/[^A-Z0-9]+/', strtoupper($data['content'] ?? ''), -1, PREG_SPLIT_NO_EMPTY),
-        ])->filter(fn ($value) => is_string($value) && strlen($value) >= 4 && strlen($value) <= 40)
-            ->map(fn ($value) => strtoupper(trim($value)))
-            ->unique()
-            ->values();
-
-        [$order, $changed, $rejection] = DB::transaction(function () use ($references, $transactionId, $data) {
-            $orders = Order::query()
-                ->whereIn('payment_reference', $references)
-                ->lockForUpdate()
-                ->get();
-
-            $notFound = ['order_not_found', 404, 'Không tìm thấy đơn thanh toán SePay.'];
-            if ($orders->count() !== 1) {
-                return [null, false, $notFound];
-            }
-
-            $order = $orders->first();
-
-            if ($order->payment_method !== Order::PAYMENT_METHOD_SEPAY) {
-                return [null, false, $notFound];
-            }
-
-            if ($order->payment_transaction_id === $transactionId
-                && $order->payment_status === Order::PAYMENT_STATUS_PAID) {
-                return [$order, false, null];
-            }
-
-            if (Order::query()
-                ->where('payment_transaction_id', $transactionId)
-                ->where('id', '!=', $order->id)
-                ->exists()) {
-                return [$order, false, ['transaction_reused', 409, 'Giao dịch SePay đã được sử dụng.']];
-            }
-
-            if ($order->payment_status !== Order::PAYMENT_STATUS_PENDING
-                || $order->status !== Order::STATUS_PENDING
-                || optional($order->payment_expires_at)->isPast()) {
-                return [$order, false, ['order_not_payable', 409, 'Đơn hàng không còn chờ thanh toán.']];
-            }
-
-            if ((int) $data['transferAmount'] !== Vnd::fromDecimal($order->grand_total)) {
-                return [$order, false, ['amount_mismatch', 422, 'Số tiền thanh toán không khớp.']];
-            }
-
-            $order->forceFill([
-                'payment_status' => Order::PAYMENT_STATUS_PAID,
-                'payment_transaction_id' => $transactionId,
-            ])->save();
-            app(OrderStatusService::class)->transition(
-                $order,
-                Order::STATUS_CONFIRMED,
-                'SePay payment confirmed.'
-            );
-
-            return [$order->refresh(), true, null];
-        }, 3);
-
-        if ($rejection) {
-            [$outcome, $status, $message] = $rejection;
-            $this->rejectTransfer($record, $outcome, $order?->id, $status, $message);
-        }
-
-        $record->update(['order_id' => $order->id, 'outcome' => PaymentTransaction::OUTCOME_MATCHED]);
-
-        if ($changed) {
-            SendOrderConfirmationEmail::dispatch($order->id)->onQueue('emails');
-        }
+        [$status, $message] = match ($record->attemptOutcome) {
+            'wrong_account' => [422, 'Tài khoản nhận tiền không hợp lệ.'],
+            'order_not_found' => [404, 'Không tìm thấy đơn thanh toán SePay.'],
+            'transaction_reused' => [409, 'Giao dịch SePay đã được sử dụng.'],
+            'order_not_payable' => [409, 'Đơn hàng không còn chờ thanh toán.'],
+            'amount_mismatch' => [422, 'Số tiền thanh toán không khớp.'],
+            default => [200, null],
+        };
+        abort_if($status !== 200, $status, (string) $message);
 
         return response()->json(['success' => true]);
-    }
-
-    private function rejectTransfer(
-        PaymentTransaction $record,
-        string $outcome,
-        ?int $orderId,
-        int $status,
-        string $message
-    ): never {
-        // A bad replay must not hide that this money was already applied to an order.
-        if ($record->outcome !== PaymentTransaction::OUTCOME_MATCHED) {
-            $record->update(['order_id' => $orderId, 'outcome' => $outcome]);
-        }
-
-        Log::warning('SePay transfer rejected.', [
-            'provider_transaction_id' => $record->provider_transaction_id,
-            'outcome' => $outcome,
-            'order_id' => $orderId,
-            'amount' => $record->amount,
-        ]);
-
-        abort($status, $message);
     }
 
     private function validatedCheckoutData(Request $request): array

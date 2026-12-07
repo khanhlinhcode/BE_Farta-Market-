@@ -10,6 +10,11 @@ class PaymentTransaction extends Model
 {
     public const OUTCOME_MATCHED = 'matched';
 
+    public const OUTCOME_NEEDS_REVIEW = 'needs_review';
+
+    /** Result of the delivery being processed; not stored. */
+    public string $attemptOutcome = '';
+
     /** simplified: assumed zone of SePay's naive timestamps; confirm with one real transfer. */
     private const BANK_TIMEZONE = 'Asia/Ho_Chi_Minh';
 

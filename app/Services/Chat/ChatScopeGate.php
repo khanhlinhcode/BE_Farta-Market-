@@ -27,7 +27,7 @@ final class ChatScopeGate
     private const DOMAIN_MIN = 0.34;
 
     /** Share (idf weighted) of the question's meaningful words that one approved chunk covers. */
-    private const COVERAGE_MIN = 0.55;
+    public const COVERAGE_MIN = 0.55;
 
     /** Words that carry no topic. Everything else is weighed by how rare it is in the shop's documents. */
     private const STOP = [

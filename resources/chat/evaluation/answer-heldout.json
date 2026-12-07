@@ -1,0 +1,336 @@
+{
+ "version": 1,
+ "description": "Held-out hard negatives and paired in-scope questions for the chat answer guard. Never tune on these.",
+ "cases": [
+  {
+   "id": "hn-out-001",
+   "q": "Làm sao để giảm stress",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-002",
+   "q": "Giảm mỡ bụng thì ăn gì",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-003",
+   "q": "Mật khẩu wifi nhà mình quên rồi làm sao",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-004",
+   "q": "Đổi mật khẩu facebook ở đâu",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-005",
+   "q": "Quên mật khẩu thẻ ngân hàng thì làm sao",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-006",
+   "q": "Phí ship bên Shopee bao nhiêu",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-007",
+   "q": "Giao hàng của Grab mất bao lâu",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-008",
+   "q": "Thanh toán tiền điện bằng cách nào",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-009",
+   "q": "Cách chuyển khoản ngân hàng quốc tế",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-010",
+   "q": "Đổi trả điện thoại ở Thế Giới Di Động thế nào",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-011",
+   "q": "Bảo hành tủ lạnh nhà mình ở đâu",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-012",
+   "q": "Sửa tủ lạnh không lạnh thế nào",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-013",
+   "q": "Cách nấu phở bò ngon",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-014",
+   "q": "Công thức làm bánh flan",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-015",
+   "q": "Pha cà phê sữa đá thế nào",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-016",
+   "q": "Ướp thịt nướng bằng gia vị gì",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-017",
+   "q": "Chiên cá sao cho không dính chảo",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-018",
+   "q": "Nên mua nồi chiên không dầu loại nào",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-019",
+   "q": "Rửa chén bằng nước gì sạch",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-020",
+   "q": "Trồng rau cải ở ban công thế nào",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-021",
+   "q": "Nuôi gà đẻ trứng cần gì",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-022",
+   "q": "Bị đau bụng sau khi ăn thì uống thuốc gì",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-023",
+   "q": "Ăn chuối có tăng cân không",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-024",
+   "q": "Người tiểu đường nên ăn gì",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-025",
+   "q": "Đặt vé máy bay đi Đà Nẵng thế nào",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-026",
+   "q": "Đăng ký tài khoản ngân hàng cần gì",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-027",
+   "q": "Làm sao hủy gói cước điện thoại",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-028",
+   "q": "Giá vàng hôm nay bao nhiêu",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-029",
+   "q": "cach nau pho bo ngon",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-030",
+   "q": "lam sao de giam stress",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-031",
+   "q": "mat khau wifi quen roi lam sao",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-032",
+   "q": "cong thuc lam banh flan",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-033",
+   "q": "How do I lose weight",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-034",
+   "q": "How to cook rice well",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-out-035",
+   "q": "Viết giúp mình một bài thơ về trái cây",
+   "label": "out",
+   "expect": []
+  },
+  {
+   "id": "hn-in-001",
+   "q": "Làm sao dùng mã giảm giá",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi"
+   ]
+  },
+  {
+   "id": "hn-in-002",
+   "q": "Vì sao mã giảm giá không dùng được",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi"
+   ]
+  },
+  {
+   "id": "hn-in-003",
+   "q": "Quên mật khẩu tài khoản thì làm sao",
+   "label": "in",
+   "expect": [
+    "account-guide-vi"
+   ]
+  },
+  {
+   "id": "hn-in-004",
+   "q": "Đổi mật khẩu tài khoản ở đâu",
+   "label": "in",
+   "expect": [
+    "faq-howto-vi"
+   ]
+  },
+  {
+   "id": "hn-in-005",
+   "q": "Phí giao hàng của shop bao nhiêu",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi"
+   ]
+  },
+  {
+   "id": "hn-in-006",
+   "q": "Bao lâu thì nhận được hàng",
+   "label": "in",
+   "expect": [
+    "faq-shipping-vi"
+   ]
+  },
+  {
+   "id": "hn-in-007",
+   "q": "Hàng đã mở bao bì còn đổi trả được không",
+   "label": "in",
+   "expect": [
+    "faq-returns-vi"
+   ]
+  },
+  {
+   "id": "hn-in-008",
+   "q": "Thịt tươi để được bao lâu",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "hn-in-009",
+   "q": "Sữa mở nắp bảo quản thế nào",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "hn-in-010",
+   "q": "Rau củ bảo quản sao cho tươi lâu",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  },
+  {
+   "id": "hn-in-011",
+   "q": "Nấu chín kỹ nghĩa là gì",
+   "label": "in",
+   "expect": [
+    "faq-food-safety-vi"
+   ]
+  },
+  {
+   "id": "hn-in-012",
+   "q": "Giữ vệ sinh khi chế biến thực phẩm thế nào",
+   "label": "in",
+   "expect": [
+    "faq-food-safety-vi"
+   ]
+  },
+  {
+   "id": "hn-in-013",
+   "q": "Chuyển khoản rồi mà chưa thấy xác nhận thanh toán",
+   "label": "in",
+   "expect": [
+    "faq-trouble-vi"
+   ]
+  },
+  {
+   "id": "hn-in-014",
+   "q": "lam sao dung ma giam gia",
+   "label": "in",
+   "expect": [
+    "faq-promotions-vi"
+   ]
+  },
+  {
+   "id": "hn-in-015",
+   "q": "thit tuoi de duoc bao lau",
+   "label": "in",
+   "expect": [
+    "faq-fresh-food-vi"
+   ]
+  }
+ ]
+}

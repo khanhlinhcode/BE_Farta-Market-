@@ -65,3 +65,12 @@ it('never calls a question unrelated when the semantic score is close to the acc
 
     expect(app(ChatScopeGate::class)->verdict('Nhìn sao biết thịt đã bị ôi'))->not->toBe(ChatScopeGate::OUT);
 });
+
+it('tells a shopper the shop lacks a product instead of calling the question out of scope', function () {
+    scopeGateWithDenseScore(0.80);
+
+    $this->postJson('/api/chat', ['message' => 'Cam giá bao nhiêu'], ['Accept-Language' => 'vi'])
+        ->assertOk()
+        ->assertJsonPath('source', 'catalog')
+        ->assertJsonPath('code', 'PRODUCT_NOT_FOUND');
+});

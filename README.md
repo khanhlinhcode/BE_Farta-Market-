@@ -304,6 +304,33 @@ in
 The current deployment and release decision is maintained in
 [STAGING_DEPLOY.md](STAGING_DEPLOY.md).
 
+### Scope gate
+
+The assistant answers only about the shop and its products. When a question falls through to the FAQ, the
+catalog "not found" reply or the knowledge route, `ChatScopeGate` decides whether to answer:
+
+- **in scope:** answered as usual;
+- **near scope** (shop words but no approved document): "Farta Market has no approved information on this";
+- **out of scope** (weather, news, maths, ...): a short refusal that redirects to shop topics.
+
+The decision uses the dense (vector) score of the best approved chunk plus the shop's own vocabulary. Without the
+vector index (`AI_VECTOR_SEARCH_ENABLED=false`) the gate lets everything through, as before. Thresholds come from a
+labelled dataset (`resources/chat/evaluation/retrieval-gate-dataset.json`, 100 cases) and can be re-measured with
+`php artisan chat:knowledge:calibrate`:
+
+```dotenv
+AI_SCOPE_GATE_ENABLED=true
+AI_SCOPE_DENSE_ACCEPT=0.865   # at or above: in scope
+AI_SCOPE_DENSE_OUT=0.83       # below: out of scope
+AI_SCOPE_DENSE_REJECT=0.846   # below: vocabulary may call it out of scope
+```
+
+Benchmark the live API (stdlib Python, needs no install) with
+`python3 scripts/chat_benchmark.py --base-url https://api.example.com`; add `--require-generated` to also fail
+when answers are not LLM-written. When the generation provider is rate limited the answer degrades to the
+approved source text. The plan, calibration numbers and results are in
+[docs/chat-retrieval-gate-plan.md](docs/chat-retrieval-gate-plan.md).
+
 Anthropic remains supported through `AI_CHAT_DRIVER=anthropic` and the matching
 model, base URL, and API key.
 

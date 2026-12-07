@@ -192,7 +192,9 @@ class ChatController extends Controller
                     $route
                 );
             $source = 'catalog';
-            if (($response['code'] ?? null) === 'PRODUCT_NOT_FOUND') {
+            // A price, stock or purchase question about an item the shop lacks gets the plain "no such product" reply.
+            $shopping = preg_match('/\b(?:gia|bao nhieu|mua|ban|dat hang|con hang|ton kho)\b/', (string) preg_replace('/\b(?:giam|danh)\s+gia\b/', ' ', $this->normalize($validated['message']))) === 1;
+            if (($response['code'] ?? null) === 'PRODUCT_NOT_FOUND' && ! $shopping) {
                 $verdict = $this->scopeVerdict($validated['message']);
                 if ($verdict === ChatScopeGate::OUT) {
                     return $this->respond($request, $this->scopeGate->reply($verdict, $english), $route, $startedAt);

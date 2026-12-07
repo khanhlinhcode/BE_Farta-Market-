@@ -51,6 +51,8 @@ def main():
     if a.dump:
         with open(a.dump, "w") as f:
             json.dump(rows, f, ensure_ascii=False)
+    if errors:
+        raise SystemExit(1)  # a count with missing answers is not a measurement
 
 
 if __name__ == "__main__":

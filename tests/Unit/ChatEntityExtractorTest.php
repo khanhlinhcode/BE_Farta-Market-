@@ -86,3 +86,11 @@ it('extracts quantity-adjacent and pricing units', function (string $message, st
     'unit after product' => ['mua sữa hộp 3 chai', 'bottle'],
     'standalone pricing unit' => ['tính theo kg', 'kg'],
 ]);
+
+it('reads a quantity typed glued to its unit', function (string $message, int $value) {
+    expect((new ChatEntityExtractor)->quantity($message))->toBe(['status' => 'valid', 'value' => $value]);
+})->with([
+    ['mua 2kg xoai keo', 2],
+    ['cho minh 3kg tao uc', 3],
+    ['lấy 5qua chuối', 5],
+]);

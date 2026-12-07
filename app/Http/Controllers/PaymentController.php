@@ -272,6 +272,11 @@ class PaymentController extends Controller
             'account_number' => trim($data['accountNumber']),
             'amount' => (int) $data['transferAmount'],
             'content' => $data['content'] ?? null,
+            // Matching hints only, so a bad value is dropped instead of rejecting the money.
+            'reference_code' => is_string($reference = $request->input('referenceCode'))
+                ? (mb_substr(trim($reference), 0, 100) ?: null)
+                : null,
+            'bank_at' => PaymentTransaction::bankTime($request->input('transactionDate')),
         ]);
 
         $configuredAccount = trim((string) config('services.sepay.account_number'));

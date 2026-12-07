@@ -96,3 +96,23 @@ test('an unsigned request records nothing', function () {
 
     expect(PaymentTransaction::count())->toBe(0);
 });
+
+test('the webhook stores the bank reference and time', function () {
+    $order = pendingSepayOrder();
+
+    postSepayWebhook(sepayWebhookPayload($order, [
+        'referenceCode' => 'FT123',
+        'transactionDate' => '2026-12-07 10:00:00',
+    ]))->assertOk();
+
+    expect($record = PaymentTransaction::sole())->reference_code->toBe('FT123')
+        ->and($record->bank_at->equalTo('2026-12-07 10:00:00+07:00'))->toBeTrue();
+});
+
+test('an unreadable bank time or reference never rejects the webhook', function (mixed $date) {
+    $order = pendingSepayOrder();
+
+    postSepayWebhook(sepayWebhookPayload($order, ['transactionDate' => $date, 'referenceCode' => 42]))->assertOk();
+
+    expect(PaymentTransaction::sole())->bank_at->toBeNull()->reference_code->toBeNull();
+})->with(['garbage' => 'soon', 'not a string' => [[1]], 'impossible' => '2026-13-45 99:00:00']);

@@ -6,6 +6,7 @@ use App\Jobs\SendOrderConfirmationEmail;
 use App\Models\Order;
 use App\Models\PaymentTransaction;
 use App\Support\Vnd;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -76,17 +77,7 @@ final class SepayTransferIngest
             }
         }
 
-        // The other channel may have stored this transfer under its own kind of id.
-        $twins = $transfer['reference_code'] === null ? collect() : PaymentTransaction::query()
-            ->where('account_number', $transfer['account_number'])
-            ->where('amount', $transfer['amount'])
-            ->where('reference_code', $transfer['reference_code'])
-            ->where(function ($query) use ($ids) {
-                foreach (array_keys($ids) as $column) {
-                    $query->whereNull($column);
-                }
-            })
-            ->get();
+        $twins = $this->twins($transfer, array_keys($ids));
 
         if ($twins->count() === 1) {
             $twin = $twins->first();
@@ -100,6 +91,36 @@ final class SepayTransferIngest
         return PaymentTransaction::create($ids + $values + [
             'outcome' => $twins->isEmpty() ? 'received' : PaymentTransaction::OUTCOME_NEEDS_REVIEW,
         ]);
+    }
+
+    /** Whether this transfer already has a row, under either channel's id. Reads only. */
+    public function knows(array $transfer): bool
+    {
+        return PaymentTransaction::where('sepay_uuid', $transfer['sepay_uuid'])->exists()
+            || $this->twins($transfer, ['sepay_uuid'])->isNotEmpty();
+    }
+
+    /**
+     * The other channel may have stored this transfer under its own kind of id.
+     *
+     * @param  array<string, mixed>  $transfer
+     * @param  array<int, string>  $missing  id columns the candidate row must not have yet
+     * @return \Illuminate\Support\Collection<int, PaymentTransaction>
+     */
+    private function twins(array $transfer, array $missing): Collection
+    {
+        if ($transfer['reference_code'] === null) {
+            return collect();
+        }
+        $query = PaymentTransaction::query()
+            ->where('account_number', $transfer['account_number'])
+            ->where('amount', $transfer['amount'])
+            ->where('reference_code', $transfer['reference_code']);
+        foreach ($missing as $column) {
+            $query->whereNull($column);
+        }
+
+        return $query->get()->toBase();
     }
 
     /** @param array<string, mixed> $transfer @return array{0: ?Order, 1: bool, 2: ?string} */

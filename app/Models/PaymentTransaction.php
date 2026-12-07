@@ -16,7 +16,7 @@ class PaymentTransaction extends Model
     public string $attemptOutcome = '';
 
     /** simplified: assumed zone of SePay's naive timestamps; confirm with one real transfer. */
-    private const BANK_TIMEZONE = 'Asia/Ho_Chi_Minh';
+    public const BANK_TIMEZONE = 'Asia/Ho_Chi_Minh';
 
     protected $fillable = [
         'provider_transaction_id',

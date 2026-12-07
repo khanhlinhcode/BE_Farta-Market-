@@ -168,6 +168,9 @@ SEPAY_PAYMENT_PREFIX=FM
 SEPAY_PAYMENT_TTL_MINUTES=30
 SEPAY_WEBHOOK_TOLERANCE_SECONDS=300
 SEPAY_QR_BASE_URL=https://vietqr.app/img
+SEPAY_API_TOKEN=
+SEPAY_API_BASE_URL=https://userapi.sepay.vn/v2
+SEPAY_RECONCILE_APPLY=false
 ```
 
 Do not put these values in either frontend build. Configure SePay Test Mode as
@@ -192,6 +195,12 @@ follows:
    with the exact total and `FM...` reference displayed by checkout.
 7. Require webhook HTTP 200, a server-confirmed paid order, successful status
    polling, and cart cleanup only after confirmation.
+
+Reconciliation (`php artisan payments:reconcile`, scheduled) stays in report mode
+until `SEPAY_RECONCILE_APPLY=true`. Before turning it on, make one small transfer
+and check that the webhook `referenceCode` / `transactionDate` equal the API row's
+`reference_number` / `transaction_date` (assumed Vietnam time), and that report
+mode lists no false "missing" rows.
 
 The webhook requires `X-SePay-Timestamp` and `X-SePay-Signature`, checks request
 freshness, uses a constant-time HMAC comparison, and verifies transfer direction,
